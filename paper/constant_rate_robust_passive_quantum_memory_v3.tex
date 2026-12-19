@@ -1,0 +1,989 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
+
+\hypersetup{
+  pdftitle={Constant-Rate Passive Quantum Memories Survive Thermal Noise and Perturbations Exponentially Long},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{openquestion}{Open Question}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[Constant-rate passive quantum memories]{Constant-Rate Passive Quantum Memories Survive Thermal Noise and Perturbations Exponentially Long}
+\author{Dave Goel}
+\subjclass[2020]{Primary 81P73; Secondary 81S22, 82C10, 81P45}
+\keywords{passive quantum memory, quantum error correction, quantum locally testable codes, quantum Gibbs samplers, thermal stability, Hamiltonian perturbations}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25348896}{First version: December 17, 2026.}\footnotemark[1]\quad This version: December 19, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that any family of asymptotically good, bounded-degree binary CSS quantum locally testable codes on $n$ qubits is a constant-rate passive quantum memory that survives low-temperature thermal noise and weak static perturbations with no active error correction. Below a positive temperature threshold, suppose we add any few-body perturbation whose global norm is below a constant per-qubit threshold that does not depend on temperature down to zero temperature. When we decode with the fixed minimum-weight decoder (an ideal map, not claimed efficient), we recover bare codewords on all $\Theta(n)$ logical qubits to exponentially small diamond-norm error for exponentially long times, and for low-syndrome noisy inputs we get the same stability relative to initial decoding. Our results cover Heisenberg-filtered dynamics, the Gaussian and shifted-Metropolis Chen--Kastoryano--Gily\'en (CKG) quantum Gibbs samplers, and zero-temperature unitary evolution, giving unconditional constant-rate memories, exponential mixing-time lower bounds, exponentially small KMS gaps, and an extension to any bounded-degree stabilizer code whose Pauli energy barrier is linear. The proofs use no cluster expansions. To the extent permitted by Mathlib, the main results are verified in Lean.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (all times UTC).\\
+2026-12-17, 21:42 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25348896}{doi:10.5281/zenodo.25348896} (latest at \href{https://doi.org/10.5281/zenodo.25348895}{doi:10.5281/zenodo.25348895}); GitHub (\texttt{v1}): \url{https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory/tree/v1}\\
+2026-12-17, 23:23 UTC --- v2 (Zenodo / DataCite DOI \& GitHub \href{https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory/tree/v2}{tag \texttt{v2}}): Registered \href{https://doi.org/10.5281/zenodo.25361983}{doi:10.5281/zenodo.25361983} --- added verified Lean~4 formalization --- Hexagon \href{https://hexagonmath.org/2612.03661v1}{2612.03661v1} (\url{https://hexagonmath.org/2612.03661})\\
+2026-12-19 --- v3 (this version; GitHub tag \texttt{v3}): Added Figures~1--2, Section~8 Discussion, expanded literature comparison, and verified Lean~4 formalization of the main results.}
+\footnotetext[2]{\raggedright To the extent permitted by Mathlib, the main results are verified in Lean~4 (zero custom axioms; checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Lean source: \url{https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory/tree/v3/lean}). (Details: in diamond norm and with the decoder as a channel, we verify in Lean Theorems~1.1, 1.2(a), 1.2(c) and~1.4, parts~(ii) and~(iii) of Theorem~1.3 for local and filtered dynamics, Theorem~1.2(b) for the two Gibbs samplers including Propositions~5.5 and~5.6, and the deduction of Theorem~1.3(i) from the cited code family. The explicit hypotheses are: the evolution is a family of quantum channels that solves the master equation; the samplers fix the Gibbs state \cite[Theorem~I.1]{CKG25}; and, for Theorem~1.3(i), the code family of \cite[Theorem~1.2]{CHLT26}. For Gibbs samplers in Theorem~1.3(ii)--(iii) and in Theorem~1.4, the bounds of Propositions~5.5 and~5.6 are hypotheses.)}
+\setcounter{footnote}{2}
+
+
+\section{Introduction}\label{sec:intro}
+
+A central question in quantum many-body physics and quantum information theory is whether a spin Hamiltonian with bounded-degree, few-body interactions can passively protect encoded quantum information at nonzero temperature. In a passive memory we perform no active syndrome measurements, no feedback, and no classical decoding during storage, though the stored state has to survive a thermal bath at temperature $T = \beta^{-1} > 0$ and arbitrary weak static perturbations $V$ of the ideal stabilizer Hamiltonian $H_0$~\cite{AE15,BHM10,DKLP02,RPBK26}. Classical ferromagnets protect a bit passively since flipping a macroscopic domain crosses a diverging free-energy barrier. In a quantum memory we protect conjugate logical observables ($X$ and $Z$), and more generally entanglement with an arbitrary external reference register, against thermal excitations and coherent noncommuting perturbations at once.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_phase_diagram.pdf}
+\caption{Schematic $(T, \varepsilon)$ phase diagram for good qLTC Hamiltonians ($k = \Theta(n)$, $H = H_0 + V$ with $\|V\| \le \varepsilon n$; constants not to scale). (a)~Previously known for good qLTCs: below $T^* = 1/\beta^*$,~\cite[Theorem~S\,III.4 and Eq.~(S70)]{RPBK26} proves exponential slow mixing (without decoded storage) below $g^*(T) \propto e^{-\Omega(1/T)} \to 0$, while~\cite[Theorem~3.3]{Luc26} preserves dressed logicals at $T = 0$ under local-strength perturbations for times exponential in the confinement length. (b)~Now known (prior results plus Theorems~\ref{thm:main-local}--\ref{thm:instantiation} of this paper): our proved rectangle $[0, T_0] \times [0, \varepsilon_0]$ ($T_0 = \lambda/(2\log 2)$, $\varepsilon_0 = \lambda/4$, $\lambda = s d_0/80$) is overlaid on the retained prior regions of~\cite{RPBK26,Luc26}, which remain valid; inside this rectangle we prove full-register passive storage to diamond-norm error $e^{-cn}$ for $t \le e^{cn}$ under local Markovian and exact CKG dynamics (size cutoff uniform in $T$ for Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered}(a), fixed-$T$ cutoff $n_2(\beta)$ for Theorem~\ref{thm:main-filtered}(b), and closed unitary storage at $T = 0$ by Theorem~\ref{thm:main-filtered}(c)). Relative numerical scales of $T_0, \varepsilon_0$ versus $T^*, g^*(T)$ and the $T=0$ threshold of~\cite{Luc26} are uncompared, so both prior regions are drawn schematically extending beyond $[0, T_0] \times [0, \varepsilon_0]$; only the qualitative advance---especially the non-vanishing threshold $\varepsilon_0$ as $T \to 0$---is compared. Cluster expansions gave $\beta$-uniform thresholds for $O(1)$ or $o(n)$ codes~\cite{DRLV26,LMF26} and for thermal stability with sub-exponential mixing lower bounds in constant-rate 4D hypergraph-product codes~\cite{YLKR26}, leaving good qLTCs open.}\label{fig:phase-diagram}
+\end{figure}
+
+Prior rigorous work on passive quantum storage and thermal phase stability has treated several distinct regimes. These include unperturbed commuting Hamiltonians~\cite{BDL26,DKLP02,HGL24}, stability along the $T = 0$ or $V = 0$ axes~\cite{BHM10,Hay26}, and closed-system unitary evolution~\cite{DRLV26,Luc26}. Other papers establish cluster-expansion stability for codes that are locally erasable, metacheck-sound, or four-dimensional hypergraph products~\cite{DRLV26,LMF26,YLKR26}, or prove bottleneck slow-mixing bounds for good expanding CSS codes with a threshold $g^*(\beta) \to 0$ as $T \to 0$~\cite{RPBK26}. In Figure~\ref{fig:phase-diagram} and Table~\ref{tab:comparison} we summarize what was known for good quantum locally testable codes (qLTCs), and in Section~\ref{sec:lit-comparison} we give a fuller comparison.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Comparison with prior works on passive quantum memory and thermal stability. Here ``unif.\ in $\beta$'' denotes a perturbation threshold independent of $\beta$ down to $T = 0$ (up to $\beta \le n^{c_\beta}$ in~\cite{YLKR26}), $g^*(\beta) \to 0$ is the sufficient choice of~\cite[Eq.~(S70)]{RPBK26}, $\ell$ is the confinement length in~\cite{Luc26}, and $\diamond$ denotes diamond norm. In this work, $k = \Theta(n)$ holds for good qLTCs (Theorems~\ref{thm:main-local}--\ref{thm:instantiation}) and $k \ge 1$ holds for general linear-barrier stabilizer codes (Theorem~\ref{thm:main-barrier}).}\label{tab:comparison}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.96in}>{\raggedright\arraybackslash}p{0.70in}>{\raggedright\arraybackslash}p{1.02in}>{\raggedright\arraybackslash}p{1.08in}>{\raggedright\arraybackslash}p{1.34in}@{}}
+\toprule
+Work & Code class & Logical $k$ & $V \neq 0$ \& $T > 0$ & Dynamics & State / time / metric \\
+\midrule
+\cite{HGL24} & Expander HGP & $\Theta(n)$ & $V = 0$ & Local Gibbs & Thermal; $t_{\mathrm{mix}} \ge e^{\Omega(\sqrt{n})}$ \\
+\cite{RPBK26} & Good CSS / barrier & $\Theta(n)$ & Yes ($g^*(\beta) \to 0$) & Local (fast-decay quasi-local) & Bottleneck exp.\ mixing \\
+\cite{BDL26,Hay26} & 3D recursive BDL & $O(1)$ & $V{=}0$ or $T{=}0$ & Davies / unitary & $\ge e^{\Theta(n^\eta)}$; superpoly ($T{=}0$) \\
+\cite{LMF26} & 4D toric / erasable & $O(1)$ & Yes (unif.\ in $\beta$) & Local, Gaussian CKG & Thermal encoding; $e^{\Omega(n^{1/4})}$; $\diamond$ \\
+\cite{DRLV26} & Metacheck sound & Any ($o(n)$) & Yes (unif.\ in $\beta$) & Equilibrium / unitary & Dressed Gibbs expectation \\
+\cite{YLKR26} & 4D toric / HGP & $\Theta(n)$ (HGP) & Yes (unif.\ in $\beta$) & Local (bottleneck) & Conditioned Gibbs; sub-exp.\ LB \\
+\cite{Luc26} & Linear-conf.\ qLDPC & $\Theta(n)$ & $T = 0$, local $V$ & Closed unitary & Dressed operators; $e^{\Omega(\ell)}$ \\
+\textbf{This work} & \textbf{Good qLTC / lin.\ $E_{\mathrm{bar}}$} & $\mathbf{\Theta(n)}$\textbf{; $\ge 1$} & \textbf{Yes (unif.\ in $\beta$)} & \textbf{Local, CKG, unitary} & \textbf{Bare/noisy; $e^{cn}$; $\diamond$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this paper we prove that any family of asymptotically good, bounded-degree binary CSS qLTCs~\cite{AE15,DLV24} gives an unconditional, constant-rate ($k = \Theta(n)$) passive quantum memory across $(T, \varepsilon) \in [0, T_0] \times [0, \varepsilon_0]$ (Figure~\ref{fig:phase-diagram}). Explicit polynomial-time computable families of such qubit codes were constructed by Chen, Huang, Liu, and Tang~\cite[Theorem~1.2]{CHLT26} and by Gay and Granha~Jeronimo~\cite[Theorem~4.14]{GGJ26}. If we start from bare codewords (or from inputs subjected to low-weight Pauli-span pre-storage noise) and decode with the fixed unperturbed minimum-weight CSS decoder, then we obtain full-register diamond-norm error at most $e^{-cn}$ for all times $t \le e^{cn}$. For arbitrary noisy preparations whose output states are supported in the macroscopic low-energy subspace $\operatorname{ran}(P_{\lambda/2})$, the evolved channel stays within $e^{-cn}$ of the initial decoded map $\mathcal{D} \circ \mathcal{F}$.
+
+The perturbation threshold $\varepsilon_0 = \lambda/4$ and the decay exponent $c$ are independent of temperature down to $T = 0$. In Theorem~\ref{thm:main-local} and Theorem~\ref{thm:main-filtered}(a) the minimal system size is uniform in $T \in (0, T_0]$ as well, whereas for the exact CKG samplers of Theorem~\ref{thm:main-filtered}(b) it depends on the fixed temperature $T$. In Section~\ref{sec:barrier} we also show that global soundness and the CSS structure are not needed: any bounded-degree stabilizer code with $k \ge 1$ and a linear Pauli energy barrier $E_{\mathrm{bar}} \ge b n$ obeys the same storage bounds under a fixed unperturbed reachability decoder. We make no claim that either decoder is computationally efficient, since each is an ideal recovery map whose accuracy shows that the logical information is preserved.
+
+In our proofs we use no spacetime cluster expansions and no local-erasure geometry. Instead we combine three elementary operator-theoretic steps.
+\begin{enumerate}
+    \item \emph{Local commutation on low-energy states.} Since the code has global qLTC soundness, the entire macroscopic low-energy subspace $\operatorname{ran}(P_h)$ of $H_0$, where $P_h = \mathbf{1}\{H_0 \le hn\}$, lies strictly inside the uniquely decodable ball of radius $d/2$. In Section~\ref{sec:syndrome} we show that the Heisenberg-picture decoder $D = (\mathcal{D}^\dagger \otimes \mathrm{id}_R)(A)$ commutes identically on $P_h$ with any operator that has bounded support (compare the one-sided identity in~\cite[Appendix~C]{LMF26} and the two-sided compressed commutator identity in~\cite[Proposition~5.7(ii)]{Hay26}). If we assume only a linear Pauli energy barrier, then in Section~\ref{sec:barrier} we prove the same identity for our reachability decoder $\mathcal{D}_{\mathrm{reach}}$.
+    \item \emph{Comparison of spectral projections.} Since $V$ has $H_0$-bandwidth at most $B = O(1)$ (coupling only $H_0$-eigenspaces whose energies differ by at most $B$), in Section~\ref{sec:windows} we iterate the rectangular Sylvester equation across an energy gap $\lambda n$. That iteration gives us $\max\{\|(I-P_b)Q_a\|, \|(I-Q_b)P_a\|\} \le e^{-\eta n}$ for all $n \ge 1$ on entire subspaces in either direction (compare the single-eigenstate bound in~\cite[Lemma~S\,III.3]{RPBK26}), where no Hilbert-space dimension prefactor appears and nothing depends on $\beta$.
+    \item \emph{Low-energy compression and commutator propagation.} In Section~\ref{sec:local} we first compress the physical marginal of any bare or $P_{\lambda/2}$-noisy initial state onto a low $H$-window $Q_{3\lambda/2}$, and we dominate that compressed operator by $e^{3\beta\lambda n/2} e^{-\beta H}$. Since the window overlap is additive rather than multiplied by $e^{\Omega(\beta)n}$ (unlike the bottleneck estimate in~\cite{RPBK26}), our threshold $\varepsilon_0$ is independent of $\beta$, and we derive time-uniform energy confinement for any Gibbs-preserving CPTP evolution even if it is neither reversible nor time-independent. In Section~\ref{sec:filtered} we pair our confinement bound with Duhamel commutator bounds, contour shifts, and an energy-basis integral identity for the coherent term so that we cover Heisenberg-filtered generators and the exact KMS-detailed-balance CKG quantum Gibbs samplers~\cite{CKG25} (Gaussian and shifted-Metropolis).
+\end{enumerate}
+
+\subsection{Setup and main results}\label{sec:main-results}
+
+We let $\mathcal{Q} = \mathrm{CSS}(H_X, H_Z) = [[n, k, d]]$ be a binary CSS stabilizer code on $n$ physical qubits whose Hilbert space is $\mathcal{H}_{\mathrm{phys}} = (\mathbb{C}^2)^{\otimes n}$. Its parity-check matrices $H_X \in \mathbb{F}_2^{m_X \times n}$ and $H_Z \in \mathbb{F}_2^{m_Z \times n}$ have no zero rows and obey $H_X H_Z^T = 0$, so we have $m = m_X + m_Z$ check generators $\{C_a\}_{a=1}^m$ where each $C_a$ is an $X$-type or $Z$-type Pauli string with $C_a^2 = I$ and $[C_a, C_b] = 0$. Throughout we assume three properties.
+\begin{enumerate}
+    \item[(Q1)] \emph{Bounded check weight and combined qubit incidence.} Every row of $H_X$ and $H_Z$ has Hamming weight $\le w$, and every qubit lies in $\le \Delta$ checks across $H_X$ and $H_Z$ combined, where $w, \Delta \ge 1$ are constants independent of $n$.
+    \item[(Q2)] \emph{Constant rate and linear distance.} We have $k \ge R_0 n$ and $d \ge d_0 n$ for constants $R_0, d_0 > 0$.
+    \item[(Q3)] \emph{Global linear soundness.} We let $H_0 = \sum_{a=1}^m \frac{I - C_a}{2}$ be the unnormalized violated-check Hamiltonian. Every feasible syndrome $j = (j_Z, j_X)$ satisfies $\mathrm{wt}(E_j) \le |j|/s$ for a constant $s > 0$ independent of $n$, where $E_j$ is a minimum-weight Pauli string whose syndrome is $j$ and $|j|$ is the eigenvalue of $H_0$ on sector $j$.
+\end{enumerate}
+By Proposition~\ref{prop:qltc-soundness}, the standard normalized qLTC soundness inequalities
+\[
+    \frac{|H_X x|}{m_X} \ge \rho\,\frac{\mathrm{dist}(x, \ker H_X)}{n},
+    \qquad
+    \frac{|H_Z z|}{m_Z} \ge \rho\,\frac{\mathrm{dist}(z, \ker H_Z)}{n}
+\]
+together with (Q1)--(Q2) imply (Q3) whenever $d \ge 2$ (which holds if $n \ge 2/d_0$). We get $s = \rho R_0 / w$ in general, and we get $s = \rho c_m$ whenever $\min(m_X, m_Z) \ge c_m n$. In Section~\ref{sec:syndrome} we also show that the all-state operator inequality of~\cite{GGJ26} implies (Q3) in the same way.
+
+We let $\mathcal{E}_{\mathrm{enc}} : \mathcal{B}(\mathcal{H}_{\mathrm{log}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{phys}})$ be the bare isometric encoding into the unperturbed code space $\mathcal{C} = \ker H_0 \cong \mathcal{H}_{\mathrm{log}} = (\mathbb{C}^2)^{\otimes k}$, and we let $\mathcal{D} : \mathcal{B}(\mathcal{H}_{\mathrm{phys}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{log}})$ be the fixed unperturbed minimum-weight CSS syndrome decoder in Definition~\ref{def:decoder}. We study a perturbed Hamiltonian
+\begin{equation}\label{eq:perturbed-H}
+    H = H_0 + V, \qquad V = \sum_{|X| \le r} v_X,
+\end{equation}
+where $V = V^\dagger$ is a sum of Hermitian terms $v_X$ that act on $\le r$ qubits and satisfy the global norm bound $\|V\| \le \varepsilon n$. If a perturbation $V = \sum_{1 \le |X| \le r} v_X$ has no empty-support scalar term and obeys $\sup_{i \in [n]} \sum_{X \ni i} \|v_X\| \le \varepsilon$, then it satisfies $\|V\| \le \varepsilon n$. At inverse temperature $\beta > 0$ we write $\sigma_\beta = e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$ for the perturbed Gibbs state, and we denote the spectral projections by $P_a = \mathbf{1}\{H_0 \le a n\}$ and $Q_a = \mathbf{1}\{H \le a n\}$. Throughout we write $\log$ for the natural logarithm.
+
+\begin{theorem}[Constant-rate robust passive quantum memory under local Markovian dynamics]\label{thm:main-local}
+Let $\{H_0^{(n)}\}$ be a family of CSS stabilizer Hamiltonians satisfying \textup{(Q1)--(Q3)} with uniform constants $w, \Delta, R_0, d_0, s > 0$, and fix integers $r, r_{\mathrm{dyn}} \ge 1$ and polynomial-rate constants $K_0, \alpha_0 > 0$. Set $r_* = \max(r, r_{\mathrm{dyn}})$, $B = \max(1, r_* \Delta)$, $h = s d_0 / 5$, $\lambda = h / 16$, $\eta = (\lambda \log 2)/(2B)$, $\kappa_0 = \min\{\eta, \log 2\}$, and $c = \kappa_0 / 8$. With the explicit thresholds
+\[
+    \varepsilon_0 = \frac{\lambda}{4}, \qquad \beta_0 = \frac{2 \log 2}{\lambda}
+\]
+(where $\varepsilon_0$ is independent of $\beta$), there exists $n_0 = n_0(d_0, s, r_*, \Delta, K_0, \alpha_0) < \infty$ such that for every $n \ge n_0$, every perturbation $V$ as in~\eqref{eq:perturbed-H} with $\|V\| \le \varepsilon n$ and $\varepsilon \le \varepsilon_0$, every $\beta \ge \beta_0$, and every absolutely continuous CPTP evolution $\{\mathcal{E}_{0\to t}\}_{t \ge 0}$ generated by a time-dependent local Markovian master equation $\partial_t \rho_t = \mathcal{L}_t(\rho_t)$ satisfying:
+\begin{enumerate}
+    \item[\textup{(i)}] \emph{Gibbs stationarity:} $\mathcal{L}_t(\sigma_\beta) = 0$ for almost every $t \ge 0$ (with no reversibility or detailed-balance assumption);
+    \item[\textup{(ii)}] \emph{Local Lindblad structure with polynomial rate:} $\mathcal{L}_t(\rho) = -i[\gamma_{\mathrm{coh}}(t) H, \rho] + \sum_{\alpha} \mathcal{L}_{t,\alpha}(\rho)$, where $|\gamma_{\mathrm{coh}}(t)| \le K_0 n^{\alpha_0}$, each trace-annihilating superoperator $\mathcal{L}_{t,\alpha}$ acts on a subset $S_\alpha$ of at most $r_{\mathrm{dyn}}$ qubits (written as a finite sum $\mathcal{L}_{t,\alpha}(\tau) = \sum_\mu T_{t,\alpha,\mu} \tau S_{t,\alpha,\mu}^\dagger$ with all operators $T_{t,\alpha,\mu}, S_{t,\alpha,\mu}$ supported in $S_\alpha$, e.g.\ via the matrix-unit expansion on $S_\alpha$), and $\operatorname*{ess\,sup}_{t \ge 0} \sum_{\alpha,\mu} \|T_{t,\alpha,\mu}\|\,\|S_{t,\alpha,\mu}\| \le K_0 n^{\alpha_0}$,
+\end{enumerate}
+the bare encoding followed by evolution up to time $t$ and fixed unperturbed minimum-weight decoding obeys
+\begin{equation}\label{eq:main-diamond}
+    \bigl\| \mathcal{D} \circ \mathcal{E}_{0 \to t} \circ \mathcal{E}_{\mathrm{enc}} - \mathrm{id}_{\mathcal{B}(\mathcal{H}_{\mathrm{log}})} \bigr\|_\diamond \le \exp(-c n) \qquad \text{for all } 0 \le t \le \exp(c n).
+\end{equation}
+Furthermore, for any noisy preparation channel $\mathcal{F}$ whose output states are supported in $\operatorname{ran}(P_{\lambda/2})$, one has $\|\mathcal{D} \circ \mathcal{E}_{0\to t} \circ \mathcal{F} - \mathcal{D} \circ \mathcal{F}\|_\diamond \le \exp(-c n)$ for all $0 \le t \le \exp(cn)$; in particular,~\eqref{eq:main-diamond} persists verbatim for $\mathcal{F} = \mathcal{N} \circ \mathcal{E}_{\mathrm{enc}}$ whenever the Kraus operators of the pre-storage noise channel $\mathcal{N}$ lie in the linear span of Pauli strings of weight at most $\lfloor n \min\{\lambda/(2\Delta),\, d_0/3\} \rfloor$.
+\end{theorem}
+
+When $H = H_0 + V$ is noncommuting, exact stationarity of $\sigma_\beta(H)$ is a strong requirement on generators that have strictly bounded support, and we do not construct a nontrivial dissipative generator inside the class of Theorem~\ref{thm:main-local} if $[H_0, V] \neq 0$. Physical quantum Gibbs samplers filter Heisenberg-evolved jump operators $S(u) = e^{iuH} S e^{-iuH}$ in time; when $H$ is geometrically local, those operators are quasi-local by Lieb--Robinson bounds~\cite{CKG25}. In Theorem~\ref{thm:main-filtered} we extend our storage estimate, under the same global bound $\|V\| \le \varepsilon n$, to this Heisenberg-filtered class. Our proof covers the Gaussian and shifted-Metropolis CKG samplers~\cite{CKG25} and closed-system unitary evolution at $T = 0$.
+
+\begin{theorem}[Heisenberg-filtered quantum Gibbs samplers and zero-temperature unitary storage]\label{thm:main-filtered}
+Assume \textup{(Q1)--(Q3)} with constants $w, \Delta, R_0, d_0, s > 0$, fix integers $r, r_A \ge 1$ and polynomial rate constants $K_0, \alpha_0, c_0 > 0$, and set $r_* = \max(r, r_A)$, $B = \max(1, r_* \Delta)$, $h = s d_0/5$, $\lambda = h/16$, $\eta = (\lambda \log 2)/(2B)$, $\kappa_0 = \min\{\eta, \log 2\}$, $c = \kappa_0 / 8$, $\varepsilon_0 = \lambda/4$, and $\beta_0 = 2\log 2/\lambda$. Then for every perturbation $V$ as in~\eqref{eq:perturbed-H} with $\|V\| \le \varepsilon n$ and $\varepsilon \le \varepsilon_0$:
+\begin{enumerate}
+    \item[\textup{(a)}] \emph{Abstract filtered generators:} For every $\beta \ge \beta_0$, every time-dependent Gibbs-preserving CPTP evolution whose generator lies in the bounded-first-moment Heisenberg-filtered class of Proposition~\ref{prop:abstract} (with support bound $r_*$ and $\operatorname*{ess\,sup}_{t \ge 0} \mathsf{M}_t \le K_0 n^{\alpha_0}$), and all $n \ge n_1(d_0, s, r_*, \Delta, K_0, \alpha_0)$, the diamond-norm bound~\eqref{eq:main-diamond}---as well as its noisy-preparation counterpart for channels $\mathcal{F}$ whose outputs are supported in $\operatorname{ran}(P_{\lambda/2})$---holds for all $0 \le t \le \exp(cn)$.
+    \item[\textup{(b)}] \emph{Exact CKG quantum Gibbs samplers:} Fix $\beta \ge \beta_0$. Let $\{A^a\}_{a \in \mathcal{A}}$ be any finite family of jump operators of support at most $r_A$, invariant under taking adjoints with multiplicities, satisfying $\sum_{a \in \mathcal{A}} \|A^a\|^2 \le 1$ (such as normalized single-site Paulis $\sigma_x^\alpha/\sqrt{3n}$), and let $\kappa \in (0, n^{c_0}]$. Then there exists $n_2 = n_2(d_0, s, r_*, \Delta, \beta, c_0) < \infty$ such that for all $n \ge n_2$, both the Gaussian CKG Lindbladian $\kappa \mathcal{L}_\beta^{\mathrm{G}}$ and the shifted-Metropolis CKG Lindbladian $\kappa \mathcal{L}_\beta^{\mathrm{M}}$ of~\cite[Theorem~I.1, Eqs.~(1.1)--(1.5), (1.8), (2.5)]{CKG25} built from $H = H_0 + V$ obey~\eqref{eq:main-diamond} (and the $\operatorname{ran}(P_{\lambda/2})$ noisy-preparation bound) for all $0 \le t \le \exp(cn)$ (with the decay exponent $c = \kappa_0 / 8$ independent of $\beta$ and $c_0$).
+    \item[\textup{(c)}] \emph{Zero-temperature closed-system unitary storage:} For purely unitary evolution $\mathcal{U}_t(\rho) = e^{-itH} \rho e^{itH}$ (requiring no temperature or Gibbs-state assumption) and any preparation channel $\mathcal{F}$ whose outputs are supported in $\operatorname{ran}(P_{\lambda/2})$, one has for all $n \ge n_{\mathrm{loc}}$ (defined in~\eqref{eq:core-size}) and all $|t| \le \exp(\eta n / 2)$,
+    \[
+        \bigl\| \mathcal{D} \circ \mathcal{U}_t \circ \mathcal{F} - \mathcal{D} \circ \mathcal{F} \bigr\|_\diamond \le (4 + 2\varepsilon n)\,\exp(-\eta n / 2);
+    \]
+    in particular $\|\mathcal{D} \circ \mathcal{U}_t \circ \mathcal{E}_{\mathrm{enc}} - \mathrm{id}_{\mathcal{B}(\mathcal{H}_{\mathrm{log}})}\|_\diamond \le (4 + 2\varepsilon n)\exp(-\eta n/2)$.
+\end{enumerate}
+\end{theorem}
+
+The noisy-preparation estimates in Theorem~\ref{thm:main-filtered} apply to $\mathcal{F} = \mathcal{N} \circ \mathcal{E}_{\mathrm{enc}}$ whenever the Kraus operators of $\mathcal{N}$ lie in the linear span of Pauli strings whose weight is at most $\lfloor n \min\{\lambda/(2\Delta),\, d_0/3\} \rfloor$. At the end of the proof of Theorem~\ref{thm:main-local} we check that every output of such $\mathcal{F}$ is supported in $\operatorname{ran}(P_{\lambda/2})$ and that $\mathcal{D} \circ \mathcal{F} = \mathrm{id}$.
+
+For any evolution $\{\mathcal{E}_{0 \to t}\}_{t \ge 0}$ whose stationary state is $\sigma_\beta$, we define the worst-case trace-norm and diamond-norm mixing times at accuracy $\epsilon > 0$ relative to the Gibbs replacement channel $\mathcal{R}_{\sigma_\beta}(\rho) := \operatorname{Tr}(\rho)\,\sigma_\beta$ by
+\begin{align*}
+    t_{\mathrm{mix}}^{\mathrm{Tr}}(\epsilon) &:= \inf\Bigl\{ t \ge 0 : \sup_{\rho} \tfrac{1}{2}\bigl\|\mathcal{E}_{0 \to t}(\rho) - \sigma_\beta\bigr\|_1 \le \epsilon \Bigr\}, \\
+    t_{\mathrm{mix}}^{\diamond}(\epsilon) &:= \inf\Bigl\{ t \ge 0 : \tfrac{1}{2}\bigl\|\mathcal{E}_{0 \to t} - \mathcal{R}_{\sigma_\beta}\bigr\|_\diamond \le \epsilon \Bigr\},
+\end{align*}
+where we set $\inf \emptyset := \infty$. If $\mathcal{L}$ is a time-independent Lindbladian that obeys KMS detailed balance with respect to $\sigma_\beta$, then the operator $-\mathcal{L}^\dagger \ge 0$ is self-adjoint for the inner product $\langle A, B \rangle_{\sigma_\beta} = \operatorname{Tr}(\sigma_\beta^{1/2} A^\dagger \sigma_\beta^{1/2} B)$. We define its KMS spectral gap as the Rayleigh infimum
+\[
+    \mathrm{gap}_{\mathrm{KMS}}(\mathcal{L}) := \inf\Bigl\{ \frac{\langle A, -\mathcal{L}^\dagger(A) \rangle_{\sigma_\beta}}{\langle A, A \rangle_{\sigma_\beta}} : A \neq 0,\ \operatorname{Tr}(\sigma_\beta A) = 0 \Bigr\},
+\]
+which is $0$ whenever $\mathcal{L}^\dagger$ admits a non-scalar stationary observable.
+
+If we instantiate Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered} with the explicit asymptotically good binary CSS qLTC families of~\cite{CHLT26,GGJ26}, then we get unconditional constant-rate passive quantum memories, exponential lower bounds on the mixing time, and KMS spectral-gap collapse.
+
+\begin{theorem}[Explicit instantiation, mixing-time lower bound, and spectral-gap collapse]\label{thm:instantiation}
+Fix integers $r, r_{\mathrm{dyn}}, r_A \ge 1$ and polynomial rate constants $K_0, \alpha_0, c_0 > 0$. There exist explicit, polynomial-time computable families of bounded-degree binary CSS stabilizer Hamiltonians $\{H_0^{(n)}\}$ on $n \to \infty$ qubits with $k = \Theta(n)$ logical qubits and uniform constants $T_0, \varepsilon_0, c > 0$ (determined by the code family and $r_* = \max(r, r_{\mathrm{dyn}}, r_A)$) such that for every $(T, \varepsilon) \in [0, T_0] \times [0, \varepsilon_0]$ and every $r$-body perturbation $V$ with $\|V\| \le \varepsilon n$:
+\begin{enumerate}
+    \item[\textup{(i)}] \emph{Constant-rate robust passive storage:} Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered} apply to $H = H_0^{(n)} + V$ with the common exponent $c$ (with $T = 0$ given by Theorem~\ref{thm:main-filtered}\textup{(c)}).
+    \item[\textup{(ii)}] \emph{Exponential mixing-time lower bound:} For every fixed $T \in (0, T_0]$, every $\epsilon \in (0, 1/2)$, and every evolution $\{\mathcal{E}_{0 \to t}\}_{t \ge 0}$ satisfying the hypotheses of Theorem~\ref{thm:main-local} or Theorem~\ref{thm:main-filtered}\textup{(a)--(b)} at inverse temperature $\beta = T^{-1}$,
+    \[
+        t_{\mathrm{mix}}^{\diamond}(\epsilon) \ge t_{\mathrm{mix}}^{\mathrm{Tr}}(\epsilon) \ge \exp(c n)
+    \]
+    for all sufficiently large $n$; indeed, all $2^k$ computational-basis bare codewords remain pairwise separated at trace distance at least $1 - \exp(-cn)$ for all $0 \le t \le \exp(cn)$.
+    \item[\textup{(iii)}] \emph{Exponentially small KMS spectral gap:} For every fixed $T \in (0, T_0]$ and every time-independent Lindbladian $\mathcal{L}$ belonging to the local or filtered/CKG classes of part~\textup{(ii)} that satisfies KMS detailed balance with respect to $\sigma_\beta(H)$ (in particular, the Gaussian and shifted-Metropolis CKG generators $\kappa\mathcal{L}_\beta^{\mathrm{G}}$ and $\kappa\mathcal{L}_\beta^{\mathrm{M}}$),
+    \[
+        \mathrm{gap}_{\mathrm{KMS}}(\mathcal{L}) \le \exp(-c'' n)
+    \]
+    for every $0 < c'' < c$ and all sufficiently large $n$.
+\end{enumerate}
+\end{theorem}
+
+In our proof, global qLTC soundness and the CSS structure enter only when we check the local commutator property of the minimum-weight CSS decoder. If we decode instead with the fixed unperturbed reachability-component decoder $\mathcal{D}_{\mathrm{reach}}$ of Definition~\ref{def:reach-decoder}, then a linear Pauli energy barrier $E_{\mathrm{bar}} \ge b n$ is already enough.
+
+\begin{theorem}[Generalization to arbitrary stabilizer codes with a linear Pauli energy barrier]\label{thm:main-barrier}
+Let $\{H_0^{(n)}\}$ be any family of Pauli stabilizer Hamiltonians $H_0 = \sum_{a=1}^m \frac{I - C_a}{2}$ (not necessarily CSS or sound) with $k \ge 1$ logical qubits, nontrivial checks ($C_a \neq \pm I$) of weight at most $w$, combined qubit incidence at most $\Delta$, and a linear Pauli energy barrier $E_{\mathrm{bar}} \ge b n$ (Equation~\eqref{eq:pauli-barrier}) for a constant $b > 0$ independent of $n$. Set $h = b/2$, $\lambda = h/16 = b/32$, $\varepsilon_0 = \lambda/4$, $\beta_0 = 2\log 2/\lambda$, and replace $n_{\mathrm{loc}}$ by $n_{\mathrm{loc}}^{\mathrm{bar}} := 1 + \lceil\max\{4(r_*\Delta + 1)/b,\, B/\lambda\}\rceil$. Then Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered} hold with these parameters and with the fixed unperturbed reachability-component decoder $\mathcal{D}_{\mathrm{reach}}$ of Definition~\ref{def:reach-decoder} in place of $\mathcal{D}$ (with pre-storage Pauli-span recovery $\mathcal{D}_{\mathrm{reach}} \circ \mathcal{F} = \mathrm{id}$ for Pauli weights at most $\lfloor \lambda n/(2\Delta) \rfloor$). Moreover, for every fixed $T \in (0, \beta_0^{-1}]$, the exponential mixing-time lower bound and KMS spectral-gap collapse of Theorem~\ref{thm:instantiation}\textup{(ii)--(iii)} hold across $\varepsilon \in [0, \varepsilon_0]$.
+\end{theorem}
+
+\subsection{Comparison with recent literature}\label{sec:lit-comparison}
+
+In Table~\ref{tab:comparison} we compare the scope of Theorems~\ref{thm:main-local}--\ref{thm:main-barrier} with prior and recent work. Rakovszky, Placke, Breuckmann, and Khemani~\cite[Theorem~S\,III.4 and Example~S\,III.2]{RPBK26} use a bottleneck theorem to prove exponential mixing-time lower bounds for weakly perturbed commuting-projector models that have extensive energy barriers under $\|V\| \le g n$. Their class includes good expanding CSS codes, which we cover in Theorem~\ref{thm:main-barrier} via linear confinement, and in their proof they use a single-eigenstate window bound~\cite[Lemma~S\,III.3]{RPBK26} that parallels our two-sided subspace Lemma~\ref{lem:windows}. Their sufficient threshold $g^*(\beta) = (\kappa/4)e^{-\Omega(\beta)}$ in~\cite[Eq.~(S70)]{RPBK26} vanishes exponentially as $T \to 0$, and they prove a bottleneck mixing bound rather than decoder-based state recovery.
+
+Three recent papers based on spacetime cluster expansions study thermal and perturbative stability together. First, Liu, Ma, and Fang~\cite{LMF26} use linked-cluster expansions to show that locally erasable codes such as the four-dimensional toric code are self-correcting under weak local perturbations, with a threshold that is uniform down to $T = 0$ and a diamond-norm bound for decoding a thermal encoding under time-dependent Gibbs-preserving local dynamics, including the Gaussian CKG sampler~\cite[Proposition~S5 and Section~S6.5]{LMF26}. Since their global grouping meets a counting obstruction at extensive rate~\cite[Section~S12.3]{LMF26}, their bound covers $k = O(1)$ logical qubits. Second, De~Roeck, Lucas, and Vandenbosch~\cite{DRLV26} prove thermal topological order and closed-system expectation stability of dressed logicals with a $\beta$-uniform threshold (at fixed $\beta$ for large $n$) for sound codes with metachecks, which they illustrate on graph products and the four-dimensional toric code ($k = o(n)$ examples) with a perturbation-independent decoder.
+
+Third, Yin, Li, Khemani, and Rakovszky~\cite[Theorems~6.7, 7.2, 7.3 and Section~6.4]{YLKR26} prove thermal phase stability with a $\beta$-uniform threshold (for $\beta_c \le \beta \le n^{c_\beta}$) and sub-exponential mixing lower bounds from conditioned Gibbs states for codes that admit local syndrome removal. Their class includes constant-rate four-dimensional hypergraph-product codes with $D_s, D_c = \Omega(n^{1/4})$ and $D_0 = \Omega(n^{1/2})$, though verification on qLTCs is left open. On the $T = 0$ axis, Lucas~\cite[Theorem~3.3]{Luc26} proves approximate conservation of dressed logical operators under local-strength perturbed unitary dynamics at finite energy density for linear-confinement qLDPC codes on a low-energy subspace; his lifetime is exponential in the confinement length, which is $\exp(\Omega(n))$ when the confinement range is linear in $n$.
+
+Our results complement these papers since we prove exponential-in-$n$ lifetimes and full-register diamond-norm error $e^{-cn}$ from bare or $P_{\lambda/2}$-noisy inputs under a fixed unperturbed decoder, for constant-rate good qLTCs and arbitrary linear-barrier stabilizer codes, where $\varepsilon_0$ is independent of temperature down to $T = 0$. Earlier cluster-expansion work gave $\beta$-uniform thresholds for decoded or dressed storage with $k = O(1)$ or $o(n)$ logical qubits~\cite{DRLV26,LMF26}, and for thermal phase stability with sub-exponential mixing bounds in constant-rate four-dimensional hypergraph-product codes~\cite[Theorem~6.7 and Section~6.4]{YLKR26}. In our theorems we get a $\beta$-uniform threshold for good qLTCs where we have decoded full-register storage and exponential lifetimes, and we cover the Gaussian and shifted-Metropolis CKG samplers under $\|V\| \le \varepsilon n$ with no cluster expansion.
+
+
+\section{Syndromes and a Fixed Decoder}\label{sec:syndrome}
+
+\subsection{From normalized tests to check energy}
+
+Up to phase, we write $X(x)Z(z)$ for the Pauli string that corresponds to binary vectors $x, z \in \mathbb{F}_2^n$. Its syndrome is
+\[
+    j = (j_Z, j_X) = (H_Z x, H_X z),
+\]
+where a coordinate is $1$ when the corresponding check anticommutes with $X(x)Z(z)$. If we act on $\mathcal{C}$ with $X(x)Z(z)$, then any codeword lands in the simultaneous check eigenspace whose energy is $|j| = |j_Z| + |j_X|$. In that sum we count every listed check, allowing linear dependencies and repetitions, and by (Q1) every qubit belongs to $\le \Delta$ checks across $H_X$ and $H_Z$.
+
+\begin{proposition}[Normalization of soundness]\label{prop:qltc-soundness}
+Assume \textup{(Q1)--(Q2)} and $d \ge 2$, with no zero rows in $H_X$ or $H_Z$. Then
+\[
+    \min(m_X, m_Z) \ge \frac{R_0 n}{w}, \qquad m_X + m_Z \le \Delta n.
+\]
+If each matrix $M \in \{H_X, H_Z\}$ with $m_M$ rows satisfies
+\begin{equation}\label{eq:normalized-checks}
+    \frac{|M u|}{m_M} \ge \rho\,\frac{\mathrm{dist}(u, \ker M)}{n} \qquad (u \in \mathbb{F}_2^n),
+\end{equation}
+then \textup{(Q3)} holds with $s = \rho R_0 / w$. More generally, one may take $s = \rho c_m$ when $\min(m_X, m_Z) \ge c_m n$.
+\end{proposition}
+
+\begin{proof}
+Suppose $i$ is a qubit that lies outside the union of the supports of all $X$-checks. The single-site operator $Z_i$ commutes with every check, and since $d \ge 2$, $Z_i$ is not a nontrivial logical operator, so $\pm Z_i$ lies in the stabilizer group $\mathcal{S}$. If there are $l$ such qubits, then those $l$ single-site operators generate an elementary abelian $2$-subgroup of $\mathcal{S}$ whose order is $2^l$, which gives us $\dim\mathcal{C} = 2^n / |\mathcal{S}| \le 2^{n-l}$ and $n - l \ge k$. Hence at least $k$ qubits lie in the union of the $X$-check supports, so we have $w m_X \ge k \ge R_0 n$. If we swap $X$ and $Z$, then we also have $w m_Z \ge R_0 n$. Since every row has weight at least $1$, we count qubit--check incidences in two ways and get $m_X + m_Z \le \Delta n$. If we drop any zero row before we do this count, then $H_0$ and the kernels are unchanged, and the left-hand side of~\eqref{eq:normalized-checks} does not decrease.
+
+Equation~\eqref{eq:normalized-checks} is the normalization that appears in~\cite[Definitions~2.4 and~2.6]{DLV24} and~\cite[Definition~2.1]{CHLT26}. Given any feasible syndrome $j = (j_Z, j_X)$, we choose minimum-Hamming-weight solutions $x, z \in \mathbb{F}_2^n$ of $H_Z x = j_Z$ and $H_X z = j_X$. Since their weights equal the distances of any solutions to $\ker H_Z$ and $\ker H_X$, the string $X(x)Z(z)$ has syndrome $j$ and its weight is at most
+\[
+    |x| + |z| \le \frac{n}{\rho}\!\left(\frac{|j_Z|}{m_Z} + \frac{|j_X|}{m_X}\right) \le \frac{|j|}{\rho c_m}.
+\]
+Any minimum-weight Pauli $E_j$ whose syndrome is $j$ has weight at most $|x| + |z|$, so we get (Q3).
+\end{proof}
+
+\subsection{A tensor decomposition on the entire physical space}
+
+We let $\mathcal{J} = \operatorname{im} H_Z \times \operatorname{im} H_X$ be the set of feasible syndromes. For every $j \in \mathcal{J}$ we fix once and for all a Hermitian minimum-weight Pauli $E_j$ that realizes $j$, with $E_0 = I$. We let $W : \mathcal{H}_{\mathrm{log}} \to \mathcal{H}_{\mathrm{phys}}$ be the bare encoding isometry whose range is $\mathcal{C}$, so that $\mathcal{E}_{\mathrm{enc}}(\tau) = W \tau W^\dagger$. Putting $\mathcal{H}_{\mathrm{syn}} = \mathbb{C}^{\mathcal{J}}$, we define
+\begin{equation}\label{eq:syn-coordinates}
+    U : \mathcal{H}_{\mathrm{syn}} \otimes \mathcal{H}_{\mathrm{log}} \longrightarrow \mathcal{H}_{\mathrm{phys}},
+    \qquad U(|j\rangle \otimes v) = E_j W v.
+\end{equation}
+Since distinct syndromes have opposite eigenvalues on at least one check, $U$ is an isometry. Since $|\mathcal{J}| = 2^{\operatorname{rank} H_X + \operatorname{rank} H_Z} = 2^{n-k}$ is the order of the stabilizer group, we have $\dim(\mathcal{H}_{\mathrm{syn}} \otimes \mathcal{H}_{\mathrm{log}}) = 2^n$, hence $U$ is unitary. In these coordinates we have
+\[
+    U^\dagger H_0 U = \sum_{j \in \mathcal{J}} |j|\,|j\rangle\langle j| \otimes I_{\mathrm{log}}.
+\]
+
+In these coordinates we also see why the all-state operator convention of~\cite[Definition~3.1 and Eqs.~(3.1)--(3.3)]{GGJ26} implies (Q3). By~\eqref{eq:syn-coordinates}, any Pauli that has syndrome $j$ maps $\mathcal{C}$ onto the full sector $E_j \mathcal{C}$, so the span of weight-$\le a$ Pauli translates of $\mathcal{C}$ is the direct sum of sectors where $\mathrm{wt}(E_j) \le a$. The quantum Hamming-distance operator $D_{\mathcal{Q}}$ of~\cite[Eq.~(3.2)]{GGJ26} is therefore multiplication by $\mathrm{wt}(E_j)$ on sector $j$. If we test $H_0 / m \succeq (\sigma / n) D_{\mathcal{Q}}$ on sector $j$, then we get $|j| \ge (\sigma m / n)\,\mathrm{wt}(E_j)$, which gives (Q3) with $s = \sigma m / n$ (or any uniform positive lower bound on it).
+
+\begin{definition}[Minimum-weight syndrome decoder]\label{def:decoder}
+Define the CPTP map $\mathcal{D} : \mathcal{B}(\mathcal{H}_{\mathrm{phys}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{log}})$ by
+\[
+    \mathcal{D}(\tau) = \operatorname{Tr}_{\mathrm{syn}}(U^\dagger \tau U).
+\]
+Equivalently, $\mathcal{D}$ measures the syndrome $j$, applies $E_j$, and inverts $W$ on $\mathcal{C}$. It depends only on the unperturbed code and the fixed representatives $\{E_j\}$ (with no computational restriction imposed on choosing them).
+\end{definition}
+
+We fix a finite-dimensional reference Hilbert space $\mathcal{H}_R$ and a contraction $A \in \mathcal{B}(\mathcal{H}_{\mathrm{log}} \otimes \mathcal{H}_R)$ with $\|A\| \le 1$. When we identify $\mathcal{H}_{\mathrm{phys}}$ with $\mathcal{H}_{\mathrm{syn}} \otimes \mathcal{H}_{\mathrm{log}}$ via $U$, we write
+\[
+    D := (\mathcal{D}^\dagger \otimes \mathrm{id}_R)(A) = I_{\mathrm{syn}} \otimes A.
+\]
+We view all physical operators and spectral projections on $\mathcal{H}_{\mathrm{phys}} \otimes \mathcal{H}_R$ as acting by $I_R$ on $\mathcal{H}_R$, which gives us $\|D\| \le 1$ and $[H_0, D] = 0$.
+
+\subsection{Local action on low syndromes}
+
+We fix an integer $r_* \ge 1$ that covers the supports of all local operators we study ($r_* = \max(r, r_{\mathrm{dyn}})$ in Theorem~\ref{thm:main-local} and $r_* = \max(r, r_A)$ in Theorem~\ref{thm:main-filtered}). We let
+\begin{equation}\label{eq:core-parameters}
+    h = \frac{s d_0}{5}, \qquad
+    \lambda = \frac{h}{16}, \qquad
+    B = \max(1, r_* \Delta), \qquad
+    \eta = \frac{\lambda \log 2}{2B},
+\end{equation}
+and we define the system-size cutoff
+\begin{equation}\label{eq:core-size}
+    n_{\mathrm{loc}} = 1 + \left\lceil \max\left\{ \frac{2}{d_0},\ \frac{10(r_* \Delta / s + r_*)}{d_0},\ \frac{B}{\lambda} \right\} \right\rceil.
+\end{equation}
+
+\begin{lemma}[Exact local commutator]\label{lem:local-commutator}
+For every $n \ge 1$ and every physical operator $T \in \mathcal{B}(\mathcal{H}_{\mathrm{phys}})$ supported on at most $r_*$ qubits, $T$ has no matrix elements between $H_0$-eigenspaces whose energies differ by more than $B$. Moreover, for every $n \ge n_{\mathrm{loc}}$,
+\[
+    [D, T] P_h = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+We expand $T$ as a linear combination of Pauli strings whose support lies in $\operatorname{supp}(T)$. Any Pauli string $F$ whose weight is at most $r_*$ anticommutes with at most $r_* \Delta \le B$ checks, so the $H_0$-bandwidth bound holds for all $n \ge 1$. Suppose now that $n \ge n_{\mathrm{loc}}$. If $F$ maps syndrome $j$ to $j'$ where $|j| \le h n$, then we have $|j'| \le |j| + r_* \Delta$. Since the Pauli string $E_{j'}^\dagger F E_j$ has zero syndrome, we apply (Q3) at $j$ and $j'$ (even if $|j'| > h n$) and use $n \ge n_{\mathrm{loc}}$ to bound its weight by
+\[
+    \mathrm{wt}(E_{j'}) + \mathrm{wt}(F) + \mathrm{wt}(E_j)
+    \le \frac{2 h n + r_* \Delta}{s} + r_*
+    = \frac{2}{5} d_0 n + \frac{r_* \Delta}{s} + r_*
+    < \frac{d_0 n}{2} < d.
+\]
+Any zero-syndrome Pauli whose weight is strictly below $d$ lies in $\langle i\rangle \mathcal{S}$, so it acts as a scalar phase on $\mathcal{C}$. Therefore $F$ maps $U(|j\rangle \otimes v)$ to $\omega_{F,j} U(|j'\rangle \otimes v)$ for a phase $\omega_{F,j}$ that does not depend on $v \in \mathcal{H}_{\mathrm{log}}$, which means we have $D F = F D$ on all of $\operatorname{ran}(P_h) \otimes \mathcal{H}_R$. When we sum over $F$, we get $[D, T] P_h = 0$.
+\end{proof}
+
+By Lemma~\ref{lem:local-commutator} we have $[H, D] P_h = [V, D] P_h = 0$, so the commutator is zero on $P_h$ even when $V$ maps states slightly above energy $h n$.
+
+
+\section{Dimension-Free Comparison of Energy Windows}\label{sec:windows}
+
+Although $V$ has extensive operator norm $\|V\| \le \varepsilon n$, every term in $V$ acts on at most $r \le r_*$ qubits. Thus $V$ has $H_0$-bandwidth at most $B = O(1)$ and does not couple spectral subspaces across a macroscopic gap $\lambda n$ in one step. In Lemma~\ref{lem:rectangular} we prove a rectangular Sylvester bound, and in Lemma~\ref{lem:windows} we iterate it $\lceil \lambda n / (2B) \rceil$ times so that we get exponentially small overlaps in either direction with no Hilbert-space dimension factor.
+
+\begin{lemma}[Rectangular Sylvester bound]\label{lem:rectangular}
+Let $A_1, A_2$ be self-adjoint operators on finite-dimensional Hilbert spaces with $A_1 \ge u I$ and $A_2 \le v I$, where $u > v$. Then the unique solution $X$ to $A_1 X - X A_2 = Y$ satisfies $\|X\| \le \|Y\| / (u - v)$ in operator norm.
+\end{lemma}
+
+\begin{proof}
+For $t \ge 0$ we compute $\frac{d}{dt}(e^{-t A_1} X e^{t A_2}) = -e^{-t A_1} Y e^{t A_2}$, and we have $\|e^{-t A_1} X e^{t A_2}\| \le e^{-t(u-v)} \|X\| \to 0$ as $t \to \infty$. If we integrate over $[0, \infty)$, then we find
+\[
+    X = \int_0^\infty e^{-t A_1} Y e^{t A_2}\,dt,
+\]
+whose operator norm is at most $\int_0^\infty e^{-t(u-v)} \|Y\|\,dt = \|Y\| / (u - v)$. On the other hand, if we differentiate $e^{-t A_1} Y e^{t A_2}$ directly, then we see that this integral solves $A_1 X - X A_2 = Y$, so existence holds as well.
+\end{proof}
+
+\begin{lemma}[Spectral-window comparison]\label{lem:windows}
+Assume $V$ is as in~\eqref{eq:perturbed-H} with $r \le r_*$ (so that $V$ has $H_0$-bandwidth at most $B$ by Lemma~\ref{lem:local-commutator}) and $\|V\| \le \varepsilon n$ with $\varepsilon \le \lambda / 4$. Then for all $n \ge 1$ and all real $a, b$ with $b - a \ge \lambda$,
+\begin{equation}\label{eq:windows}
+    \max\bigl\{ \|(I - P_b) Q_a\|,\ \|(I - Q_b) P_a\| \bigr\} \le e^{-\eta n},
+\end{equation}
+and hence $\|(I - P_b) Q_a\| + \|(I - Q_b) P_a\| \le 2 e^{-\eta n}$. The estimate is unchanged upon tensoring with $I_R$ for any reference space $\mathcal{H}_R$.
+\end{lemma}
+
+\begin{proof}
+By the Pauli incidence count in Lemma~\ref{lem:local-commutator}, which holds for all $n \ge 1$, the perturbation $V$ has $H_0$-bandwidth at most $B$. For any $b > a$ we restrict $H_0$ to $\operatorname{ran}(I - P_b)$, where $H_0 > b n$, and $H$ to $\operatorname{ran}(Q_a)$, where $H \le a n$, so that
+\[
+    H_0 (I - P_b) Q_a - (I - P_b) Q_a H = -(I - P_b) V Q_a.
+\]
+Since $(I - P_b) V P_{b - B/n} = 0$, we have $(I - P_b) V Q_a = (I - P_b) V (I - P_{b - B/n}) Q_a$. If we apply Lemma~\ref{lem:rectangular} with $u = b n$ and $v = a n$ (the left-hand side is trivially $0$ if either spectral subspace is zero), then we obtain
+\begin{equation}\label{eq:window-step-a}
+    \|(I - P_b) Q_a\| \le \frac{\|V\|}{(b - a)n} \|(I - P_{b - B/n}) Q_a\| \le \frac{\varepsilon}{b - a} \|(I - P_{b - B/n}) Q_a\|.
+\end{equation}
+If we reverse the roles of $H$ and $H_0$, then we get $H(I - Q_b) P_a - (I - Q_b) P_a H_0 = (I - Q_b) V P_a$. Since $V P_a = P_{a + B/n} V P_a$, we have $(I - Q_b) V P_a = (I - Q_b) P_{a + B/n} V P_a$, and by Lemma~\ref{lem:rectangular} we find
+\begin{equation}\label{eq:window-step-b}
+    \|(I - Q_b) P_a\| \le \frac{\varepsilon}{b - a} \|(I - Q_b) P_{a + B/n}\|.
+\end{equation}
+Whenever $b - a \ge \lambda$, we iterate~\eqref{eq:window-step-a} and~\eqref{eq:window-step-b} $M = \lceil \lambda n / (2B) \rceil$ times. Before step $j + 1$ ($0 \le j < M$), the remaining separation is $b - a - j B/n \ge \lambda - (M - 1) B/n > \lambda / 2$, so every factor is at most $\varepsilon / (\lambda / 2) \le 1/2$. Since the final product of spectral projections has norm at most $1$, we have $2^{-M} \le 2^{-\lambda n / (2B)} = e^{-\eta n}$ for both overlaps, and when we tensor with $I_R$ the operator norm is unchanged.
+\end{proof}
+
+
+\section{Thermal Confinement and Local Markovian Storage}\label{sec:local}
+
+\subsection{Time-uniform energy confinement}
+
+If we want a perturbation threshold $\varepsilon_0$ that does not depend on inverse temperature $\beta$, we do not dominate an unperturbed low-energy state directly by $e^{-\beta H}$ across a spectral tail. We instead compress the physical marginal onto the perturbed low-energy window $Q' = Q_{3\lambda/2}$ at trace-norm cost $2e^{-\eta n}$ by Lemma~\ref{lem:windows}, and we then dominate the compressed operator by $e^{3\beta\lambda n/2} e^{-\beta H}$ (Figure~\ref{fig:energy-windows}).
+
+We write $\rho_t = (\mathcal{E}_{0 \to t} \otimes \mathrm{id}_R)(\rho_0)$ and let $\bar\rho_t = \operatorname{Tr}_R(\rho_t)$ be its physical marginal. We also set
+\[
+    Q := Q_{5\lambda/2}, \qquad \kappa_0 := \min\{\eta, \log 2\}, \qquad c := \frac{\kappa_0}{8}.
+\]
+
+\begin{proposition}[Time-uniform energy confinement]\label{prop:confinement}
+Let $\rho_0$ be any joint density operator on $\mathcal{H}_{\mathrm{phys}} \otimes \mathcal{H}_R$ supported in $\operatorname{ran}(P_{\lambda/2} \otimes I_R)$. If the CPTP map $\mathcal{E}_{0 \to t}$ preserves $\sigma_\beta$ for $\beta \ge \beta_0 = 2\log(2)/\lambda$ and $\varepsilon \le \lambda/4$, then
+\begin{equation}\label{eq:confined}
+    \operatorname{Tr}\bigl((I - Q)\rho_t\bigr)
+    \le 2 e^{-\eta n} + e^{(\log 2 - \beta\lambda) n}
+    \le 3 e^{-\kappa_0 n}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We let $P = P_{\lambda/2}$, $Q' = Q_{3\lambda/2}$, and $\sigma_0 = Q' \bar\rho_0 Q'$. Since $\bar\rho_0 = P \bar\rho_0 P$ and $\|\bar\rho_0\|_1 = 1$, we write $\bar\rho_0 - \sigma_0 = (I - Q') P \bar\rho_0 + Q' \bar\rho_0 P (I - Q')$ and apply Lemma~\ref{lem:windows} with gap $3\lambda/2 - \lambda/2 = \lambda$ to find
+\[
+    \|\bar\rho_0 - \sigma_0\|_1 \le 2 \|(I - Q') P\| \le 2 e^{-\eta n}.
+\]
+Since $0 \le \bar\rho_0 \le I$, spectral calculus on $H$ gives
+\[
+    0 \le \sigma_0 \le Q' \le e^{3\beta\lambda n / 2} e^{-\beta H}.
+\]
+Since $\mathcal{E}_{0 \to t}$ is positive and fixes $e^{-\beta H}$ (as it fixes $\sigma_\beta$), we have $0 \le \mathcal{E}_{0 \to t}(\sigma_0) \le e^{3\beta\lambda n / 2} e^{-\beta H}$. By trace-norm contractivity of $\mathcal{E}_{0 \to t}$ on Hermitian operators and $0 \le I - Q \le I$, we deduce
+\begin{align*}
+    \operatorname{Tr}\bigl((I - Q)\rho_t\bigr)
+    &= \operatorname{Tr}\bigl((I - Q)\bar\rho_t\bigr) \\
+    &\le \|\mathcal{E}_{0\to t}(\bar\rho_0 - \sigma_0)\|_1 + \operatorname{Tr}\bigl((I - Q)\mathcal{E}_{0\to t}(\sigma_0)\bigr) \\
+    &\le 2 e^{-\eta n} + e^{3\beta\lambda n / 2} \operatorname{Tr}\bigl((I - Q_{5\lambda/2}) e^{-\beta H}\bigr) \\
+    &\le 2 e^{-\eta n} + 2^n e^{-\beta\lambda n}
+    = 2 e^{-\eta n} + e^{(\log 2 - \beta\lambda) n}.
+\end{align*}
+Since $\beta \lambda \ge 2\log 2$, we have $\log 2 - \beta\lambda \le -\log 2 \le -\kappa_0$ and $-\eta \le -\kappa_0$, hence~\eqref{eq:confined} follows. The physical dimension $2^n$ enters the trace with no dependence on $R$, and since we compress onto $Q'$ before Gibbs domination, our threshold $\varepsilon_0 = \lambda/4$ is independent of $\beta$. In our argument we use positivity, trace preservation, and invariance of $\sigma_\beta$, and complete positivity is not needed.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{fig2_energy_windows.pdf}
+\caption{Spectral-window hierarchy on $E/n$ in units of $\lambda = h/16$. (a)~In Proposition~\ref{prop:confinement}, we compress $\bar\rho_0$ from $P_{\lambda/2}$ onto $Q' = Q_{3\lambda/2}$ across a Sylvester gap $\lambda$ at trace-norm cost $2e^{-\eta n}$, then dominate the compressed operator by $e^{3\beta\lambda n/2} e^{-\beta H}$ across the Gibbs margin $\lambda$ to bound $\operatorname{Tr}((I-Q_{5\lambda/2})\rho_t) \le 2e^{-\eta n} + e^{-(\beta\lambda - \log 2)n}$ in~\eqref{eq:confined}. (b)~A separation $27\lambda/2$ isolates $Q_{5\lambda/2}$ from $I - P_h$; the $M$-step Sylvester bound suppresses $\|(I - P_h)Q_{5\lambda/2}\| \le e^{-\eta n}$, and the index ranges $j \le 12$ and $k \le 15$ of Lemma~\ref{lem:evolved} (including $Q_{11\lambda/2}$ in Proposition~\ref{prop:diss}) fit inside this separation.}\label{fig:energy-windows}
+\end{figure}
+
+\subsection{Transfer from commutator bounds to diamond-norm storage}
+
+Given an absolutely continuous CPTP evolution $\{\mathcal{E}_{0 \to t}\}_{t \ge 0}$ whose generator is $\mathcal{L}_t$, we set $M_t := (\mathcal{L}_t^\dagger \otimes \mathrm{id}_R)(D)$. We let $\mathcal{L}_t^\dagger$ be the bilinear trace-pairing dual that obeys $\operatorname{Tr}(X \mathcal{L}_t(\tau)) = \operatorname{Tr}(\mathcal{L}_t^\dagger(X) \tau)$, which is also the Hilbert--Schmidt adjoint since $\mathcal{L}_t$ preserves Hermiticity. If $\mathcal{L}_t(\sigma_\beta) = 0$ for almost every $t \ge 0$ and the generator is essentially bounded (as in Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered}), then $\sigma_\beta$ is the unique solution of the linear ODE from $\sigma_\beta$, so we have $\mathcal{E}_{0 \to t}(\sigma_\beta) = \sigma_\beta$ for all $t \ge 0$.
+
+\begin{lemma}[Transfer to diamond-norm storage]\label{lem:transfer}
+Under the hypotheses of Proposition~\ref{prop:confinement} for all $t \ge 0$, suppose that uniformly over all finite-dimensional reference spaces $\mathcal{H}_R$, all contractions $A \in \mathcal{B}(\mathcal{H}_{\mathrm{log}} \otimes \mathcal{H}_R)$, and almost every $t \ge 0$,
+\[
+    \|M_t\| \le p(n), \qquad \|M_t Q\| \le p(n)\,e^{-\kappa_0 n / 2}
+\]
+for a function $p(n) > 0$. Then for every $n$ large enough that $(1 + \sqrt{3})\,p(n) \le e^{\kappa_0 n / 4}$ and every $0 \le t \le e^{c n}$,
+\begin{equation}\label{eq:decoded-states}
+    \bigl\| (\mathcal{D} \otimes \mathrm{id}_R)(\rho_t - \rho_0) \bigr\|_1 \le e^{-c n}.
+\end{equation}
+Consequently, for every preparation channel $\mathcal{F}$ whose output states are supported in $\operatorname{ran}(P_{\lambda/2})$,
+\begin{equation}\label{eq:decoded-diamond}
+    \bigl\| \mathcal{D} \circ \mathcal{E}_{0 \to t} \circ \mathcal{F} - \mathcal{D} \circ \mathcal{F} \bigr\|_\diamond \le e^{-c n} \qquad (0 \le t \le e^{c n}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At almost every $t \ge 0$ we split the time derivative as
+\[
+    \frac{d}{dt}\operatorname{Tr}(D \rho_t) = \operatorname{Tr}(M_t \rho_t) = \operatorname{Tr}(M_t Q \rho_t) + \operatorname{Tr}\bigl(M_t (I - Q) \rho_t\bigr).
+\]
+The first term has magnitude at most $\|M_t Q\| \le p(n) e^{-\kappa_0 n / 2}$. For the second term we apply Hilbert--Schmidt Cauchy--Schwarz and Proposition~\ref{prop:confinement} to get
+\[
+    \bigl|\operatorname{Tr}\bigl(M_t (I - Q) \rho_t\bigr)\bigr|
+    = \bigl|\operatorname{Tr}\bigl((\rho_t^{1/2} M_t)((I - Q)\rho_t^{1/2})\bigr)\bigr|
+    \le \|M_t\| \sqrt{\operatorname{Tr}\bigl((I - Q)\rho_t\bigr)}
+    \le \sqrt{3}\,p(n)\,e^{-\kappa_0 n / 2}.
+\]
+Thus $|\frac{d}{dt}\operatorname{Tr}(D \rho_t)| \le (1 + \sqrt{3}) p(n) e^{-\kappa_0 n / 2} \le e^{-\kappa_0 n / 4}$. If we integrate over $[0, t]$ for $0 \le t \le e^{c n}$ (where $c = \kappa_0 / 8$), then we have
+\[
+    \bigl|\operatorname{Tr}\bigl(A\,(\mathcal{D} \otimes \mathrm{id}_R)(\rho_t - \rho_0)\bigr)\bigr|
+    = \bigl|\operatorname{Tr}(D(\rho_t - \rho_0))\bigr|
+    \le e^{c n} e^{-\kappa_0 n / 4} = e^{-c n}.
+\]
+If we take the supremum over all contractions $A$, then~\eqref{eq:decoded-states} follows.
+
+For~\eqref{eq:decoded-diamond}, we set $\Phi := \mathcal{D} \circ \mathcal{E}_{0 \to t} \circ \mathcal{F} - \mathcal{D} \circ \mathcal{F}$. For any state $\omega$ on $\mathcal{H}_{\mathrm{log}} \otimes \mathcal{H}_R$, the state $\rho_0 := (\mathcal{F} \otimes \mathrm{id}_R)(\omega)$ has physical marginal supported in $\operatorname{ran}(P_{\lambda/2})$, so $\rho_0$ is supported in $\operatorname{ran}(P_{\lambda/2} \otimes I_R)$ and we have $\|(\Phi \otimes \mathrm{id}_R)(\omega)\|_1 \le e^{-c n}$ by~\eqref{eq:decoded-states}. If $Y$ is any Hermitian operator with $\|Y\|_1 = 1$, then we split it into positive and negative parts $Y = Y_+ - Y_-$ with $\operatorname{Tr} Y_+ + \operatorname{Tr} Y_- = 1$ and deduce $\|(\Phi \otimes \mathrm{id}_R)(Y)\|_1 \le e^{-c n}$. Given any operator $X$ on $\mathcal{H}_{\mathrm{log}} \otimes \mathcal{H}_R$ with $\|X\|_1 = 1$, we adjoin a register $\mathbb{C}^2$ and form the Hermitian operator $Y = \frac{1}{2}\begin{pmatrix} 0 & X \\ X^\dagger & 0 \end{pmatrix}$ of trace norm $1$. Since $\Phi$ preserves Hermiticity, we have $\|(\Phi \otimes \mathrm{id}_{R \otimes \mathbb{C}^2})(Y)\|_1 = \|(\Phi \otimes \mathrm{id}_R)(X)\|_1 \le e^{-c n}$, and taking the supremum over $R$ and $X$ proves~\eqref{eq:decoded-diamond}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-local}]
+For any local summand $\mathcal{L}_{t,\alpha}(\tau) = \sum_\mu T_\mu \tau S_\mu^\dagger$ (where we suppress $t, \alpha$), its trace-pairing dual acts as $\mathcal{L}_{t,\alpha}^\dagger(X) = \sum_\mu S_\mu^\dagger X T_\mu$. Trace annihilation $\operatorname{Tr}(\mathcal{L}_{t,\alpha}(\tau)) = 0$ for all $\tau$ implies $\sum_\mu S_\mu^\dagger T_\mu = 0$, so we write
+\[
+    (\mathcal{L}_{t,\alpha}^\dagger \otimes \mathrm{id}_R)(D)
+    = \sum_\mu S_\mu^\dagger D T_\mu - \sum_\mu S_\mu^\dagger T_\mu D
+    = \sum_\mu S_\mu^\dagger [D, T_\mu].
+\]
+By Lemma~\ref{lem:local-commutator}, every commutator $[D, T_\mu]$ annihilates $P_h$ on the right for all $n \ge n_{\mathrm{loc}}$, and the coherent term $i\gamma_{\mathrm{coh}}(t)[H, D] = i\gamma_{\mathrm{coh}}(t)[V, D]$ also annihilates $P_h$. Hence we have
+\[
+    M_t P_h = 0, \qquad
+    \|M_t\| \le 2 K_0 n^{\alpha_0}(1 + \varepsilon n) \le 2 K_0 n^{\alpha_0}(1 + \varepsilon_0 n).
+\]
+Since $h - 5\lambda/2 = 27\lambda/2 \ge \lambda$, Lemma~\ref{lem:windows} gives
+\[
+    \|M_t Q\| = \|M_t (I - P_h) Q\| \le \|M_t\| e^{-\eta n} \le \|M_t\| e^{-\kappa_0 n / 2}.
+\]
+We apply Lemma~\ref{lem:transfer} with $p(n) = 2 K_0 n^{\alpha_0}(1 + \varepsilon_0 n)$ to get~\eqref{eq:decoded-diamond} for all $n \ge n_0$, where we pick $n_0 \ge n_{\mathrm{loc}}$ so that $(1 + \sqrt{3}) p(n) \le e^{\kappa_0 n / 4}$ for all $n \ge n_0$. For bare encodings we have $\mathcal{D} \circ \mathcal{E}_{\mathrm{enc}} = \mathrm{id}$, which proves~\eqref{eq:main-diamond}.
+
+Finally, let $\mathcal{N}(\tau) = \sum_a K_a \tau K_a^\dagger$ be a pre-storage noise channel whose Kraus operators lie in the linear span of Pauli strings of weight at most $t_* := \lfloor n \min\{\lambda/(2\Delta),\, d_0/3\} \rfloor$, and set $\mathcal{F} = \mathcal{N} \circ \mathcal{E}_{\mathrm{enc}}$. Any such Pauli string $F$ flips at most $t_* \Delta \le \lambda n / 2$ checks, so every output of $\mathcal{F}$ is supported in $\operatorname{ran}(P_{\lambda/2})$. Its minimum-weight correction $E_{\sigma(F)}$ obeys $\mathrm{wt}(E_{\sigma(F)}^\dagger F) \le 2\mathrm{wt}(F) \le 2 d_0 n / 3 < d$, so we have $U^\dagger F W v = \omega_F |\sigma(F)\rangle \otimes v$ for a phase $\omega_F$ independent of $v \in \mathcal{H}_{\mathrm{log}}$. By linearity we get $U^\dagger K_a W v = |\phi_a\rangle \otimes v$ for a fixed vector $|\phi_a\rangle \in \mathcal{H}_{\mathrm{syn}}$ independent of $v$. Since $\sum_a K_a^\dagger K_a = I$, we have $\sum_a \|\phi_a\|^2 = 1$, and we conclude that $\mathcal{D} \circ \mathcal{F} = \mathrm{id}$ identically.
+\end{proof}
+
+
+\section{Heisenberg-Filtered Gibbs Samplers and Closed Dynamics}\label{sec:filtered}
+
+Throughout this section we keep the parameters~\eqref{eq:core-parameters}--\eqref{eq:core-size} with $r_* = \max(r, r_A)$, $\varepsilon \le \varepsilon_0 = \lambda/4$, $\beta_0 = 2\log(2)/\lambda$, $Q = Q_{5\lambda/2}$, $\kappa_0 = \min\{\eta, \log 2\}$, and $c = \kappa_0 / 8$. Every estimate below uses only the global perturbation norm bound $\|V\| \le \varepsilon n$ in~\eqref{eq:perturbed-H}. For any operator $S$, we write $S(t) := e^{itH} S e^{-itH}$.
+
+\subsection{Heisenberg-evolved local operators}
+
+\begin{lemma}[Windows and commutators for evolved local operators]\label{lem:evolved}
+Let $n \ge n_{\mathrm{loc}}$, let $\|S\| \le 1$ have support on at most $r_*$ qubits, and let $t \in \mathbb{R}$.
+\begin{enumerate}
+    \item[\textup{(a)}] For every real $j \ge 0$, $\|(I - Q_{(j+3)\lambda}) S(t) Q_{j\lambda}\| \le 2 e^{-\eta n}$.
+    \item[\textup{(b)}] For every real $0 \le j \le 12$, $\|[D, S(t)] Q_{j\lambda}\| \le (6 + 4\varepsilon n |t|) e^{-\eta n}$.
+    \item[\textup{(c)}] If $S_1, S_2$ satisfy the same hypotheses and $0 \le j \le 9$, then
+    \[
+        \bigl\|[D, S_1(t_1) S_2(t_2)] Q_{j\lambda}\bigr\| \le \bigl(16 + 4\varepsilon n(|t_1| + |t_2|)\bigr) e^{-\eta n}.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $e^{itH}$ commutes with every $Q_a$, we may take $t = 0$. We split $S Q_{j\lambda} = S P_{(j+1)\lambda} Q_{j\lambda} + S (I - P_{(j+1)\lambda}) Q_{j\lambda}$. By Lemma~\ref{lem:local-commutator} and $B / n \le \lambda$ (which holds since $n \ge n_{\mathrm{loc}}$), we have $S P_{(j+1)\lambda} = P_{(j+2)\lambda} S P_{(j+1)\lambda}$. When we multiply on the left by $I - Q_{(j+3)\lambda}$ and apply Lemma~\ref{lem:windows} twice, we get
+\[
+    \bigl\|(I - Q_{(j+3)\lambda}) S Q_{j\lambda}\bigr\|
+    \le \bigl\|(I - Q_{(j+3)\lambda}) P_{(j+2)\lambda}\bigr\| + \bigl\|(I - P_{(j+1)\lambda}) Q_{j\lambda}\bigr\|
+    \le 2 e^{-\eta n}.
+\]
+
+(b) Since $[H_0, D] = 0$, by Lemma~\ref{lem:local-commutator} we have $[H, D] P_h = [V, D] P_h = 0$. For any real $k \le 15$, the gap is $h - k\lambda = (16 - k)\lambda \ge \lambda$, so by Lemma~\ref{lem:windows} we have
+\[
+    \|[H, D] Q_{k\lambda}\| = \|[V, D](I - P_h) Q_{k\lambda}\| \le 2\|V\| e^{-\eta n} \le 2\varepsilon n e^{-\eta n}.
+\]
+From Duhamel's identity $e^{-isH} D e^{isH} - D = -i \int_0^s e^{-iuH}[H, D]e^{iuH}\,du$ and $e^{iuH} Q_{k\lambda} = Q_{k\lambda} e^{iuH}$, we get
+\begin{equation}\label{eq:duhamel}
+    \bigl\|[D, e^{\pm isH}] Q_{k\lambda}\bigr\| \le 2\varepsilon n |s|\,e^{-\eta n} \qquad (k \le 15).
+\end{equation}
+We expand $[D, S(t)] = [D, e^{itH}] S e^{-itH} + e^{itH}[D, S]e^{-itH} + e^{itH} S [D, e^{-itH}]$ and multiply on the right by $Q_{j\lambda}$ ($0 \le j \le 12$). By Lemma~\ref{lem:local-commutator}, the middle term is $e^{itH}[D, S](I - P_h) Q_{j\lambda} e^{-itH}$, whose norm is at most $2 e^{-\eta n}$. By~\eqref{eq:duhamel}, the third term has norm at most $2\varepsilon n |t| e^{-\eta n}$. In the first term we insert $S Q_{j\lambda} = Q_{(j+3)\lambda} S Q_{j\lambda} + (I - Q_{(j+3)\lambda}) S Q_{j\lambda}$, and we apply~\eqref{eq:duhamel} at $k = j + 3 \le 15$ with part~(a) and $\|[D, e^{itH}]\| \le 2$, which adds at most $(4 + 2\varepsilon n |t|) e^{-\eta n}$. When we sum the three terms, we get $(6 + 4\varepsilon n |t|) e^{-\eta n}$.
+
+(c) We expand $[D, S_1(t_1) S_2(t_2)] = [D, S_1(t_1)] S_2(t_2) + S_1(t_1)[D, S_2(t_2)]$. For the second term we use part~(b) at index $j$. In the first term we insert $S_2(t_2) Q_{j\lambda} = Q_{(j+3)\lambda} S_2(t_2) Q_{j\lambda} + (I - Q_{(j+3)\lambda}) S_2(t_2) Q_{j\lambda}$, and we apply part~(b) at index $j + 3 \le 12$ and part~(a) with $\|[D, S_1(t_1)]\| \le 2$.
+\end{proof}
+
+\subsection{Abstract bounded-first-moment filtered generators}
+
+\begin{proposition}[Abstract filtered class]\label{prop:abstract}
+Let $\{\mathcal{E}_{0 \to t}\}_{t \ge 0}$ be an absolutely continuous CPTP evolution with trace-annihilating generator $\mathcal{L}_t$ ($\mathcal{L}_t^\dagger(I) = 0$) fixing $\sigma_\beta$ for $\beta \ge \beta_0$. Suppose that for almost every $t \ge 0$, its adjoint admits a representation
+\[
+    \mathcal{L}_t^\dagger(X) = i[K_t, X] + \sum_k \int W_{t,k}(\tau)^\dagger\,X\,V_{t,k}(\tau)\,\mu_{t,k}(d\tau),
+    \qquad K_t = \sum_l \int U_{t,l}(\tau)\,\nu_{t,l}(d\tau),
+\]
+where $\mu_{t,k}$ and $\nu_{t,l}$ are complex Radon measures, $\theta_t(\tau) \ge 0$ is measurable, and each operator $U_{t,l}(\tau)$, $V_{t,k}(\tau)$, $W_{t,k}(\tau)$ is a product of at most two Heisenberg-evolved operators $S(u_i)$ with $\|S\| \le 1$, $|\operatorname{supp}(S)| \le r_*$, and $|u_i| \le \theta_t(\tau)$. If the first-moment mass
+\[
+    \mathsf{M}_t := \sum_k \int \bigl(1 + \theta_t(\tau)\bigr)\,|\mu_{t,k}|(d\tau) + \sum_l \int \bigl(1 + \theta_t(\tau)\bigr)\,|\nu_{t,l}|(d\tau)
+\]
+is finite for almost every $t \ge 0$, then for every $n \ge n_{\mathrm{loc}}$ and almost every $t \ge 0$,
+\[
+    \|M_t\| \le 2 \mathsf{M}_t, \qquad
+    \|M_t Q_{5\lambda/2}\| \le (16 + 8\varepsilon n)\,\mathsf{M}_t\,e^{-\eta n}.
+\]
+In particular, whenever $\operatorname*{ess\,sup}_{t \ge 0} \mathsf{M}_t \le K_0 n^{\alpha_0}$, Lemma~\ref{lem:transfer} yields Theorem~\ref{thm:main-filtered}\textup{(a)}.
+\end{proposition}
+
+\begin{proof}
+Since $\mathcal{L}_t^\dagger(I) = 0$, we write
+\[
+    M_t = (\mathcal{L}_t^\dagger \otimes \mathrm{id}_R)(D) - (\mathcal{L}_t^\dagger \otimes \mathrm{id}_R)(I) D
+    = i[K_t, D] + \sum_k \int W_{t,k}(\tau)^\dagger [D, V_{t,k}(\tau)]\,\mu_{t,k}(d\tau).
+\]
+Since $\|D\|$, $\|W_{t,k}(\tau)\|$, $\|V_{t,k}(\tau)\|$, and $\|U_{t,l}(\tau)\|$ are all at most $1$, we have $\|M_t\| \le 2\mathsf{M}_t$. If we multiply on the right by $Q_{5\lambda/2}$ and apply Lemma~\ref{lem:evolved}(b)--(c) with $j = 5/2 \le 9$ to each $[D, U_{t,l}(\tau)] Q_{5\lambda/2}$ and $[D, V_{t,k}(\tau)] Q_{5\lambda/2}$, then since $|u_1| + |u_2| \le 2\theta_t(\tau)$, we find
+\[
+    \|M_t Q_{5\lambda/2}\| \le \bigl(16 + 8\varepsilon n\bigr) \mathsf{M}_t\,e^{-\eta n}.
+\]
+By Lemma~\ref{lem:transfer} with $p(n) = (16 + 8\varepsilon_0 n) K_0 n^{\alpha_0}$, we obtain Theorem~\ref{thm:main-filtered}(a).
+\end{proof}
+
+\subsection{The Chen--Kastoryano--Gily\'en quantum Gibbs samplers}
+
+In this subsection we study the Gaussian and shifted-Metropolis exact KMS-detailed-balance Lindbladians of Chen, Kastoryano, and Gily\'en~\cite{CKG25} built from $H = H_0 + V$. Since the shifted-Metropolis weight $\gamma_M(\omega)$ is not integrable as $\omega \to -\infty$, we cannot use the time-domain absolute-mass form of Proposition~\ref{prop:abstract} as it stands. Two elementary tools let us handle both samplers uniformly. First, when we shift the contour on the Gaussian time filter $f(t)$, we get Gaussian decay in negative frequency on low-energy states (Lemma~\ref{lem:oft}(c) and Corollary~\ref{cor:mass}). Second, an exact $\sinh$-kernel time integral for the energy-basis coherent term $B_\gamma$ lets us apply the Duhamel commutator bounds of Lemma~\ref{lem:evolved} (Propositions~\ref{prop:diss} and~\ref{prop:coh}). In Appendix~\ref{app:ckg} we give the proofs of Lemma~\ref{lem:oft}, Corollary~\ref{cor:mass}, and Propositions~\ref{prop:diss} and~\ref{prop:coh}.
+
+We fix $\beta > 0$ and $\sigma_E = 1/\beta$ as in~\cite[Eqs.~(1.1)--(1.5), (1.8), (2.5)]{CKG25}, and we let $\{A^a\}_{a \in \mathcal{A}}$ be a finite family of jump operators, invariant under taking adjoints with multiplicities, that act on at most $r_A$ qubits and satisfy $\sum_{a \in \mathcal{A}} \|A^a\|^2 \le 1$. From that bound we have $\sum_a A^{a\dagger} A^a \le I$. As an example, the normalized single-site Paulis $A^{(x,\alpha)} = \sigma_x^\alpha / \sqrt{3n}$ obey $\sum_a A^{a\dagger} A^a = I$ and $\sum_a \|A^a\|^2 = 1$. We write the CKG Lindbladian as
+\begin{equation}\label{eq:ckg}
+    \mathcal{L}_\beta[\rho] = -i[B_\gamma, \rho] + \sum_{a \in \mathcal{A}} \int_{\mathbb{R}} \gamma(\omega) \left( \hat{A}^a(\omega) \rho \hat{A}^a(\omega)^\dagger - \frac{1}{2}\bigl\{\hat{A}^a(\omega)^\dagger \hat{A}^a(\omega), \rho\bigr\} \right) d\omega,
+\end{equation}
+where the operator Fourier transform is
+\[
+    \hat{A}^a(\omega) = \frac{1}{\sqrt{2\pi}} \int_{\mathbb{R}} A^a(t)\,e^{-i\omega t} f(t)\,dt,
+    \qquad f(t) = \frac{e^{-t^2/\beta^2}}{\sqrt{\beta\sqrt{\pi/2}}}.
+\]
+By Gaussian integration we have $\|f\|_2 = 1$, $\|f\|_1 = (2\pi)^{1/4}\beta^{1/2}$, $\int |f(t)| |t|\,dt = \frac{\beta}{\sqrt{\pi}} \|f\|_1 < \beta \|f\|_1$, and $\int |f(t)|^2 t^2\,dt = \beta^2 / 4$. We take $\gamma$ to be either the Gaussian weight $\gamma_G(\omega) = \exp\!\bigl(-(\beta\omega + 1)^2/2\bigr)$ or the shifted-Metropolis weight $\gamma_M(\omega) = \exp\!\bigl(-\beta\max(\omega + \frac{1}{2\beta}, 0)\bigr)$, and we take the Hermitian coherent term $B_\gamma$ prescribed in the energy eigenbasis of $H$ by~\cite[Lemma~II.1 and Eq.~(2.5)]{CKG25}. By~\cite[Theorem~I.1]{CKG25}, both generators obey exact KMS detailed balance with respect to $\sigma_\beta(H)$, so we have $e^{t\mathcal{L}_\beta}(\sigma_\beta) = \sigma_\beta$ for all $t \ge 0$.
+
+\begin{lemma}[Operator Fourier transform bounds]\label{lem:oft}
+Let $n \ge n_{\mathrm{loc}}$, $b \ge 0$, and $E_{\min} := \min\operatorname{spec}(H) \ge -\varepsilon n$. For every $a \in \mathcal{A}$:
+\begin{enumerate}
+    \item[\textup{(a)}] \emph{Plancherel:} For any bounded measurable operator-valued function $F(t)$ and $\hat{F}(\omega) := (2\pi)^{-1/2} \int F(t) e^{-i\omega t} f(t)\,dt$,
+    \[
+        \int_{\mathbb{R}} \hat{F}(\omega)^\dagger \hat{F}(\omega)\,d\omega = \int_{\mathbb{R}} |f(t)|^2 F(t)^\dagger F(t)\,dt.
+    \]
+    \item[\textup{(b)}] \emph{Window and commutator:} For every real $j \ge 0$, $\sup_\omega \|(I - Q_{(j+3)\lambda}) \hat{A}^a(\omega) Q_{j\lambda}\| \le 2 \|A^a\|\,\|f\|_1 (2\pi)^{-1/2} e^{-\eta n}$. For every real $0 \le j \le 12$,
+    \[
+        \sup_{\omega \in \mathbb{R}} \bigl\|[D, \hat{A}^a(\omega)] Q_{j\lambda}\bigr\|
+        \le \|A^a\|\,\|f\|_1 (2\pi)^{-1/2} (6 + 4\varepsilon n \beta)\,e^{-\eta n},
+    \]
+    and the same estimate holds for $\hat{A}^a(\omega)^\dagger$.
+    \item[\textup{(c)}] \emph{Negative-frequency spectral tail:} For every $\omega < E_{\min} - b n$,
+    \[
+        \bigl\|\hat{A}^a(\omega) Q_b\bigr\| \le \|A^a\|\,\|f\|_1 (2\pi)^{-1/2} \exp\!\Bigl(-\frac{\beta^2}{4}(E_{\min} - b n - \omega)^2\Bigr).
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{corollary}[Frequency mass]\label{cor:mass}
+Let $\gamma \in \{\gamma_G, \gamma_M\}$, $b \ge 0$, and $p \in \{\tfrac{1}{2}, 1\}$. Then for every $a \in \mathcal{A}$ and $n \ge n_{\mathrm{loc}}$,
+\[
+    \int_{\mathbb{R}} \gamma(\omega) \bigl\|\hat{A}^a(\omega) Q_b\bigr\|^p\,d\omega
+    \le \bigl(\|A^a\|\,\|f\|_1 (2\pi)^{-1/2}\bigr)^p \left((b + \varepsilon)n + \frac{8}{\beta}\right).
+\]
+\end{corollary}
+
+\begin{proposition}[CKG dissipative part]\label{prop:diss}
+Let $\gamma \in \{\gamma_G, \gamma_M\}$ and define the adjoint dissipator
+\[
+    \Phi_\gamma^\dagger(X) = \sum_{a \in \mathcal{A}} \int_{\mathbb{R}} \gamma(\omega)\Bigl(\hat{A}^a(\omega)^\dagger X \hat{A}^a(\omega) - \tfrac{1}{2}\bigl\{\hat{A}^a(\omega)^\dagger \hat{A}^a(\omega), X\bigr\}\Bigr)\,d\omega.
+\]
+Then for every $n \ge n_{\mathrm{loc}}$,
+\[
+    \bigl\|\Phi_\gamma^\dagger(D)\bigr\| \le 2, \qquad
+    \bigl\|\Phi_\gamma^\dagger(D) Q_{5\lambda/2}\bigr\| \le C_1 (1 + \varepsilon_0)^2 (1 + \beta)^2 n^2\,e^{-\eta n / 2},
+\]
+where $C_1$ is an absolute constant.
+\end{proposition}
+
+\begin{proposition}[CKG coherent part from the energy-basis formula]\label{prop:coh}
+Let $n \ge n_{\mathrm{loc}}$, $\beta > 0$, and $\gamma \in \{\gamma_G, \gamma_M\}$ (or indeed any measurable weight $\gamma : \mathbb{R} \to [0, 1]$). The corresponding CKG coherent term $B_\gamma$ prescribed by~\cite[Lemma~II.1 and Eq.~(2.5)]{CKG25} satisfies
+\[
+    \|B_\gamma\| \le C \log\bigl(2 + \beta\|H\|\bigr),
+    \qquad
+    \bigl\|[D, B_\gamma] Q_{5\lambda/2}\bigr\| \le C_\beta\,n^3\,e^{-\eta n},
+\]
+where $C$ is an absolute constant and $C_\beta$ depends only on $(\beta, \Delta, \varepsilon_0, \eta)$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-filtered}]
+We already proved part~\textup{(a)} in Proposition~\ref{prop:abstract}.
+
+For part~\textup{(b)} we let $\mathcal{L} = \kappa \mathcal{L}_\beta$ with $\kappa \in (0, n^{c_0}]$ and $\mathcal{L}_\beta \in \{\mathcal{L}_\beta^{\mathrm{G}}, \mathcal{L}_\beta^{\mathrm{M}}\}$. By~\cite[Theorem~I.1]{CKG25}, $e^{t\mathcal{L}}$ fixes $\sigma_\beta(H)$. From Propositions~\ref{prop:diss} and~\ref{prop:coh}, we bound $M = (\mathcal{L}^\dagger \otimes \mathrm{id}_R)(D) = \kappa(i[B_\gamma, D] + \Phi_\gamma^\dagger(D))$ by
+\begin{align*}
+    \|M\| &\le \kappa\bigl(2 + 2 C \log(2 + \beta(\Delta + \varepsilon_0)n)\bigr), \\
+    \|M Q_{5\lambda/2}\| &\le \kappa\bigl(C_1(1+\varepsilon_0)^2(1+\beta)^2 n^2 + C_\beta n^3\bigr) e^{-\eta n / 2}.
+\end{align*}
+Since $e^{-\eta n / 2} \le e^{-\kappa_0 n / 2}$, we apply Lemma~\ref{lem:transfer} with a polynomial bound $p(n)$ that depends only on $(\Delta, \varepsilon_0, \eta, \beta, c_0)$, and part~\textup{(b)} follows for all $n \ge n_2$ with $c = \kappa_0 / 8$ independent of $\beta$ and $c_0$.
+
+For part~\textup{(c)} we take any state $\rho_0$ supported in $\operatorname{ran}(P_{\lambda/2} \otimes I_R)$, set $\sigma_0 := Q_{3\lambda/2} \rho_0 Q_{3\lambda/2}$, and write $\rho_t = e^{-itH}\rho_0 e^{itH}$ and $\sigma_t = e^{-itH}\sigma_0 e^{itH}$. By Lemma~\ref{lem:windows} we have $\|\rho_0 - \sigma_0\|_1 \le 2 \|(I - Q_{3\lambda/2}) P_{\lambda/2}\| \le 2 e^{-\eta n}$, and by unitary invariance we keep $\|\rho_t - \sigma_t\|_1 \le 2 e^{-\eta n}$ for all $t \in \mathbb{R}$. Since $e^{-itH}$ commutes with $Q_{3\lambda/2}$, we use the commutator bound in the proof of Lemma~\ref{lem:evolved}(b) (where $h - 3\lambda/2 \ge \lambda$) to find
+\[
+    \Bigl|\frac{d}{dt}\operatorname{Tr}(D \sigma_t)\Bigr|
+    = \bigl|\operatorname{Tr}\bigl(i[H, D] Q_{3\lambda/2} \sigma_t\bigr)\bigr|
+    \le \bigl\|[H, D] Q_{3\lambda/2}\bigr\|
+    \le 2\varepsilon n\,e^{-\eta n}.
+\]
+We integrate from $0$ to $t$ for $|t| \le e^{\eta n / 2}$ and add the compression errors at $0$ and $t$ to get
+\[
+    \bigl|\operatorname{Tr}(D(\rho_t - \rho_0))\bigr|
+    \le 4 e^{-\eta n} + 2\varepsilon n |t|\,e^{-\eta n}
+    \le (4 + 2\varepsilon n)\,e^{-\eta n / 2}.
+\]
+If we take the supremum over contractions $A$ and apply the Hermitianization step of Lemma~\ref{lem:transfer}, then we arrive at the claimed diamond-norm bound.
+\end{proof}
+
+\begin{remark}
+(i)~Our unitary bound in Theorem~\ref{thm:main-filtered}(c) complements the result of Lucas~\cite[Theorem~3.3]{Luc26}, who considered linear-confinement qLDPC codes under local-strength perturbed unitary dynamics at finite energy density. On a low-energy subspace, he proved that non-locally dressed logical operators are approximately conserved for times exponential in the confinement length, which is $\exp(\Omega(n))$ when the confinement range is linear. In Theorem~\ref{thm:main-filtered}(c) and in our linear-barrier extension in Theorem~\ref{thm:main-barrier}, we restrict initial states to $\operatorname{ran}(P_{\lambda/2})$, and we get exponential storage times and a uniform diamond-norm bound under $\|V\| \le \varepsilon n$ for a fixed unperturbed decoder.
+(ii)~We make no claim for ideal infinite-time Davies generators, since their exact spectral jump projections can resolve exponentially small splittings of $H$ and need not belong to the Heisenberg-filtered class that we study here.
+\end{remark}
+
+
+\section{Explicit Code Families and Dynamical Consequences}\label{sec:instantiation}
+
+\subsection{Explicit asymptotically good binary qLTC families}\label{sec:qltc-instances}
+
+\begin{proof}[Proof of Theorem~\ref{thm:instantiation}\textup{(i)}]
+By~\cite[Theorem~1.2]{CHLT26}, there are absolute constants $\alpha, \delta, \rho > 0$, an integer $\Delta_{\mathrm{CHLT}} \ge 1$, and a polynomial-time computable family of binary matrices $H_X \in \mathbb{F}_2^{m_X \times n}$ and $H_Z \in \mathbb{F}_2^{m_Z \times n}$ with $n \to \infty$ such that $H_X H_Z^T = 0$, $\mathrm{CSS}(H_X, H_Z) = [[n, k, d, \rho]]$ obeys $k \ge \alpha n$ and $d \ge \delta n$, every row and column of either matrix has Hamming weight at most $\Delta_{\mathrm{CHLT}}$, $m_X, m_Z = \Theta(n)$, and~\eqref{eq:normalized-checks} holds for $H_X$ and $H_Z$. Once we delete any zero rows, (Q1) holds with check weight $w = \Delta_{\mathrm{CHLT}}$ and combined qubit incidence $\Delta = 2\Delta_{\mathrm{CHLT}}$, (Q2) holds with $R_0 = \alpha$ and $d_0 = \delta$, and by Proposition~\ref{prop:qltc-soundness} we get (Q3) with $s = \rho\alpha / \Delta_{\mathrm{CHLT}} > 0$.
+
+Alternatively, \cite[Theorem~4.14]{GGJ26} gives an explicit polynomial-time computable family of binary CSS codes $\{\mathcal{Q}_\nu\}$ of lengths $n_\nu \to \infty$ with $k \ge r_{\mathrm{rate}} n_\nu$, $d \ge \delta n_\nu$, check weight at most $w$, at most $w$ checks incident to every qubit (so $\Delta = w$), and normalized check Hamiltonian $\bar{H}_\nu = m_\nu^{-1} H_{0,\nu} \succeq (\sigma / n_\nu) D_{\mathcal{Q}_\nu}$. Once we delete any zero rows, we apply Proposition~\ref{prop:qltc-soundness} to get $m_\nu = m_{X,\nu} + m_{Z,\nu} \ge (2 r_{\mathrm{rate}} / w) n_\nu$, so $H_{0,\nu} = m_\nu \bar{H}_\nu \succeq (2 \sigma r_{\mathrm{rate}} / w) D_{\mathcal{Q}_\nu}$ and (Q1)--(Q3) hold with $s = 2 \sigma r_{\mathrm{rate}} / w > 0$.
+
+We set $r_* = \max(r, r_{\mathrm{dyn}}, r_A)$ and apply Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered} to either family, which proves Theorem~\ref{thm:instantiation}(i) with $T_0 = \beta_0^{-1}$ and common exponent $c = \kappa_0 / 8$.
+\end{proof}
+
+\subsection{Exponential mixing-time lower bound and KMS spectral-gap collapse}\label{sec:mixing-gap}
+
+\begin{proof}[Proof of Theorem~\ref{thm:instantiation}\textup{(ii)}]
+We fix $T \in (0, T_0]$ (so $\beta = T^{-1} \ge \beta_0$) and $\varepsilon \in [0, \varepsilon_0]$, and we let $\{\mathcal{E}_{0 \to t}\}_{t \ge 0}$ be any evolution that satisfies Theorem~\ref{thm:main-local} or Theorem~\ref{thm:main-filtered}(a)--(b) with stationary state $\sigma_\beta = e^{-\beta H}/Z_\beta$. Then for all large $n$ and all $0 \le t \le e^{c n}$, we have $\|\mathcal{D} \circ \mathcal{E}_{0 \to t} \circ \mathcal{E}_{\mathrm{enc}} - \mathrm{id}\|_\diamond \le e^{-c n}$.
+
+For any $x \in \{0, 1\}^k$ we write $\rho_0^{(x)} = \mathcal{E}_{\mathrm{enc}}(|x\rangle\langle x|)$ and $\rho_t^{(x)} = \mathcal{E}_{0 \to t}(\rho_0^{(x)})$, so that $\|\mathcal{D}(\rho_t^{(x)}) - |x\rangle\langle x|\|_1 \le e^{-c n}$ for all $0 \le t \le e^{c n}$. If $x \neq y \in \{0, 1\}^k$, then by trace-norm contractivity of $\mathcal{D}$ and the triangle inequality we have
+\[
+    \|\rho_t^{(x)} - \rho_t^{(y)}\|_1
+    \ge \|\mathcal{D}(\rho_t^{(x)}) - \mathcal{D}(\rho_t^{(y)})\|_1
+    \ge \bigl\||x\rangle\langle x| - |y\rangle\langle y|\bigr\|_1 - 2 e^{-c n}
+    = 2(1 - e^{-c n}).
+\]
+All $2^k$ evolved bare codewords are therefore pairwise separated at trace distance $\frac{1}{2}\|\rho_t^{(x)} - \rho_t^{(y)}\|_1 \ge 1 - e^{-c n}$. Hence
+\[
+    \max_{b \in \{x, y\}} \frac{1}{2}\|\rho_t^{(b)} - \sigma_\beta\|_1
+    \ge \frac{1}{4}\|\rho_t^{(x)} - \rho_t^{(y)}\|_1
+    \ge \frac{1}{2}(1 - e^{-c n}).
+\]
+For any fixed $\epsilon \in (0, 1/2)$ and all large $n$ where $\frac{1}{2}(1 - e^{-c n}) > \epsilon$, we conclude that $t_{\mathrm{mix}}^{\diamond}(\epsilon) \ge t_{\mathrm{mix}}^{\mathrm{Tr}}(\epsilon) \ge \exp(c n)$.
+\end{proof}
+
+From this pairwise separation of bare codewords we derive the KMS spectral-gap collapse in Theorem~\ref{thm:instantiation}\textup{(iii)} by a standard $L^2(\sigma_\beta)$ contraction argument, which we give in Appendix~\ref{app:extra}.
+
+\begin{remark}[Role of macroscopic low-energy windows]\label{rem:global-soundness}
+Cluster-expansion proofs of thermal stability~\cite{DRLV26,LMF26,YLKR26} control the perturbed Gibbs state locally using syndrome-removability or erasure geometry. In~\cite[Section~S12.3]{LMF26} the global grouping introduces a prefactor $n^{h+1}$ where $h$ grows with the number of logical qubits, whereas~\cite{YLKR26} covers constant-rate four-dimensional hypergraph products where the sub-exponential mixing lower bounds reflect subextensive distances and energy barriers. In the bottleneck proof of~\cite[Theorem~S\,III.4]{RPBK26}, Eqs.~(S51), (S64), and~(S66) multiply a spectral-window tail by $e^{\Omega(\beta)n}$, which is why their sufficient threshold $g^*(\beta)$ vanishes as $T \to 0$. In our proof we use global qLTC soundness (Q3), and in Section~\ref{sec:barrier} a linear Pauli energy barrier, so that we have exact local commutator invariance on a macroscopic window $P_h = \mathbf{1}\{H_0 \le h n\}$ whose width is $h n = \Theta(n)$. Since $h n$ matches the extensive scaling of $\|V\| \le \varepsilon n$ and of the entropy $n \log 2$, when we compress onto $Q_{3\lambda/2}$ before Gibbs domination we keep the error $2e^{-\eta n}$ outside $e^{3\beta\lambda n/2}$, and we get a $\beta$-independent threshold $\varepsilon_0$, exponential-in-$n$ lifetimes, and no loss in the logical dimension $2^k$.
+\end{remark}
+
+
+\section{Extension to Arbitrary Stabilizer Codes with a Linear Energy Barrier}\label{sec:barrier}
+
+In Sections~\ref{sec:windows}--\ref{sec:instantiation} we rely on the code only through three properties of $H_0$ and of the fixed decoder $\mathcal{D}$.
+\begin{enumerate}
+    \item[\textup{(P1)}] $H_0 = \sum_{a=1}^m \frac{I - C_a}{2}$ is a sum of commuting nontrivial Pauli check projectors ($C_a \neq \pm I$) whose maximum check weight is $\le w$ and whose combined qubit incidence is $\le \Delta$, which implies $m \le \Delta n$.
+    \item[\textup{(P2)}] $\mathcal{D} : \mathcal{B}(\mathcal{H}_{\mathrm{phys}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{log}})$ is a CPTP map with $\mathcal{D} \circ \mathcal{E}_{\mathrm{enc}} = \mathrm{id}_{\mathcal{B}(\mathcal{H}_{\mathrm{log}})}$ whose Heisenberg adjoint $D = (\mathcal{D}^\dagger \otimes \mathrm{id}_R)(A)$ commutes with $H_0$ and obeys $\|D\| \le \|A\|$.
+    \item[\textup{(P3)}] We have $[D, T \otimes I_R](P_h \otimes I_R) = 0$ for every operator $T$ whose support has $\le r_*$ qubits, for a constant energy density $h > 0$.
+\end{enumerate}
+If we drop global soundness, then low-energy syndromes can form disconnected metastable islands that are separated from the code space by a macroscopic barrier, where minimum-weight decoding need not be locally invariant. We therefore build a fixed unperturbed reachability-component decoder that decodes any syndrome that we can reach below the barrier along a low-energy path, and maps unreachable islands to a fixed reference state. In this section we show that \textup{(P1)} and a linear Pauli energy barrier imply \textup{(P2)--(P3)} for our decoder, so we extend Theorems~\ref{thm:main-local}--\ref{thm:main-filtered} and the dynamical conclusions of Theorem~\ref{thm:instantiation}\textup{(ii)--(iii)} to any bounded-degree stabilizer code (CSS or not) whose energy barrier is linear.
+
+\subsection{Pauli energy barrier and reachability-component decoding}
+
+We let $\mathcal{Q} = [[n, k, d]]$ be any Pauli stabilizer code on $n$ qubits with $k \ge 1$ logical qubits and commuting Hermitian Pauli check generators $\{C_a\}_{a=1}^m \subset \mathcal{P}_n$ ($C_a^2 = I$, $C_a \neq \pm I$, generating a stabilizer group $\mathcal{S}$ with $-I \notin \mathcal{S}$) that satisfies \textup{(P1)}. We write $\mathcal{N}(\mathcal{S}) = \{P \in \mathcal{P}_n : [P, C_a] = 0 \ \forall a\}$ for the Pauli normalizer; since $k \ge 1$, the set $\mathcal{N}(\mathcal{S}) \setminus \langle i\rangle \mathcal{S}$ is nonempty. For any Pauli string $P \in \mathcal{P}_n$ we denote its syndrome by $\sigma(P) \in \mathbb{F}_2^m$ (so $\sigma(P)_a = 1$ iff $P C_a = -C_a P$) and its violated-check energy by $E(P) := |\sigma(P)|$.
+
+A \emph{single-qubit Pauli path} from $I$ to $L \in \mathcal{P}_n$ is a finite sequence $I = P_0, P_1, \dots, P_\ell = L$ in $\mathcal{P}_n$ in which each step $P_t P_{t-1}^\dagger$ acts nontrivially on at most one qubit. We define the \emph{Pauli energy barrier} of $(H_0, \mathcal{Q})$ by
+\begin{equation}\label{eq:pauli-barrier}
+    E_{\mathrm{bar}} := \min_{L \in \mathcal{N}(\mathcal{S}) \setminus \langle i\rangle \mathcal{S}} \;\min_{\substack{\text{single-qubit path}\\ I = P_0, \dots, P_\ell = L}} \;\max_{0 \le t \le \ell} E(P_t).
+\end{equation}
+We assume $E_{\mathrm{bar}} \ge b n$ for a constant $b > 0$ independent of $n$. As an example, suppose a stabilizer code has linear distance $d \ge d_0 n$ and linear energy confinement over a linear-size range, meaning that $E(P) \ge \kappa\,\mathrm{dist}(P, \mathcal{N}(\mathcal{S}))$ whenever $\mathrm{dist}(P, \mathcal{N}(\mathcal{S})) \le \gamma n$ modulo phase. Then it obeys $E_{\mathrm{bar}} \ge \kappa \min(\lfloor d/2 \rfloor, \lfloor \gamma n \rfloor) = \Omega(n)$. Indeed, along any single-qubit path from $I$ to $L \in \mathcal{N}(\mathcal{S}) \setminus \langle i\rangle\mathcal{S}$, the distance $\mathrm{dist}(P_t, \langle i\rangle\mathcal{S})$ changes by at most $1$ per step, starts at $0$, and ends at least $d$. At the first step where it reaches $t_0 := \min(\lfloor d/2 \rfloor, \lfloor \gamma n \rfloor)$, the triangle inequality places every nontrivial logical coset at distance at least $d - t_0 \ge t_0$, so we have $\mathrm{dist}(P_t, \mathcal{N}(\mathcal{S})) = t_0$ and $E(P_t) \ge \kappa t_0$.
+
+We set $h = b/2$, $\lambda = h/16 = b/32$, $E_* := \lfloor \frac{3}{4} b n \rfloor$, and $n_{\mathrm{loc}}^{\mathrm{bar}} := 1 + \lceil\max\{4(r_* \Delta + 1)/b,\, B/\lambda\}\rceil$. For every $n \ge n_{\mathrm{loc}}^{\mathrm{bar}}$ we have $B/n \le \lambda$ and $\frac{3}{4} b n - 1 > \frac{1}{2} b n + r_* \Delta$, so that
+\begin{equation}\label{eq:barrier-gap}
+    h n + r_* \Delta \le E_* < E_{\mathrm{bar}}.
+\end{equation}
+We define the set of \emph{low-barrier reachable syndromes} by
+\begin{align*}
+    \Sigma_{\mathrm{reach}} := \Bigl\{ j \in \operatorname{im}(\sigma) :\ &\exists \text{ single-qubit Pauli path } I = P_0, \dots, P_\ell \\
+    &\text{with } \sigma(P_\ell) = j \text{ and } \max_{0 \le t \le \ell} E(P_t) \le E_* \Bigr\}.
+\end{align*}
+Clearly $0 \in \Sigma_{\mathrm{reach}}$. For any $j \in \Sigma_{\mathrm{reach}}$ we fix once and for all a Hermitian Pauli string $E_j \in \mathcal{P}_n$ (with $E_0 = I$) that is reached by a single-qubit path of maximum energy at most $E_*$ and obeys $\sigma(E_j) = j$. We also fix an arbitrary reference logical state $\tau_0 \in \mathfrak{S}(\mathcal{H}_{\mathrm{log}})$, let $W : \mathcal{H}_{\mathrm{log}} \hookrightarrow \mathcal{C} = \ker H_0$ be the bare encoding isometry, and let $\Pi_j$ be the orthogonal projector onto the syndrome sector $\mathcal{H}_j = \{|\psi\rangle : C_a |\psi\rangle = (-1)^{j_a} |\psi\rangle \ \forall a\}$.
+
+\begin{definition}[Reachability-component decoder]\label{def:reach-decoder}
+The \emph{reachability-component decoder} $\mathcal{D}_{\mathrm{reach}} : \mathcal{B}(\mathcal{H}_{\mathrm{phys}}) \to \mathcal{B}(\mathcal{H}_{\mathrm{log}})$ is the fixed unperturbed CPTP map (with no computational efficiency claim)
+\begin{equation}\label{eq:reach-decoder}
+    \mathcal{D}_{\mathrm{reach}}(\rho) := \sum_{j \in \Sigma_{\mathrm{reach}}} W^\dagger E_j \Pi_j \rho \Pi_j E_j W \;+\; \sum_{l \in \operatorname{im}(\sigma) \setminus \Sigma_{\mathrm{reach}}} \operatorname{Tr}(\Pi_l \rho)\,\tau_0.
+\end{equation}
+\end{definition}
+
+On Pauli strings modulo phase, the binary symplectic form is nondegenerate, so the syndrome map $\sigma$ has rank $n - k$ and an image of size $2^{n-k}$. Every $j \in \operatorname{im}(\sigma)$ admits a Pauli representative $P$ that maps $\mathcal{C}$ unitarily onto $\mathcal{H}_j$. By dimension count we therefore have $\sum_{j \in \operatorname{im}(\sigma)} \Pi_j = I$, and for every $j \in \Sigma_{\mathrm{reach}}$ we have $E_j \Pi_j E_j = \Pi_0 = W W^\dagger$. Since $\operatorname{Tr}(\tau_0) = 1$, $\mathcal{D}_{\mathrm{reach}}$ is CPTP, satisfies $\mathcal{D}_{\mathrm{reach}} \circ \mathcal{E}_{\mathrm{enc}} = \mathrm{id}_{\mathcal{B}(\mathcal{H}_{\mathrm{log}})}$, and has a Heisenberg adjoint that commutes with $H_0 = \sum_j |j| \Pi_j$, which gives us \textup{(P2)}.
+
+\begin{lemma}[Local commutator invariance under a linear Pauli energy barrier]\label{lem:barrier-commutator}
+Assume \textup{(P1)}, $k \ge 1$, $E_{\mathrm{bar}} \ge b n$, and $n \ge n_{\mathrm{loc}}^{\mathrm{bar}}$ (so~\eqref{eq:barrier-gap} holds). For every reference space $\mathcal{H}_R$, every contraction $A \in \mathcal{B}(\mathcal{H}_{\mathrm{log}} \otimes \mathcal{H}_R)$, and every operator $T \in \mathcal{B}(\mathcal{H}_{\mathrm{phys}})$ supported on at most $r_*$ qubits, setting $D_{\mathrm{reach}} := (\mathcal{D}_{\mathrm{reach}}^\dagger \otimes \mathrm{id}_R)(A)$ yields
+\[
+    \bigl[ D_{\mathrm{reach}},\, T \otimes I_R \bigr] (P_h \otimes I_R) = 0.
+\]
+\end{lemma}
+
+In Appendix~\ref{app:extra} we prove Lemma~\ref{lem:barrier-commutator}, where we show that reachability representatives are unique up to stabilizers and treat reachable and unreachable syndromes separately.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-barrier}]
+By Definition~\ref{def:reach-decoder} and Lemma~\ref{lem:barrier-commutator}, properties \textup{(P1)--(P3)} hold with $h = b/2$ and $B/n \le \lambda$ whenever $n \ge n_{\mathrm{loc}}^{\mathrm{bar}}$. Since in Sections~\ref{sec:windows}--\ref{sec:filtered} we use the code only through \textup{(P1)--(P3)} and $m \le \Delta n$, Theorems~\ref{thm:main-local} and~\ref{thm:main-filtered} hold for $\mathcal{D}_{\mathrm{reach}}$ with these parameters. Next we let $\mathcal{F} = \mathcal{N} \circ \mathcal{E}_{\mathrm{enc}}$ for a pre-storage noise channel whose Kraus operators lie in the linear span of Pauli strings $F$ whose weight is at most $\lfloor \lambda n / (2\Delta) \rfloor$. If we build the single-qubit path that applies each non-identity single-qubit factor of $F$ once, then every step stays at energy at most $\lambda n / 2 \le E_*$, which gives $\sigma(F) \in \Sigma_{\mathrm{reach}}$. By the uniqueness step in Appendix~\ref{app:extra} we have $E_{\sigma(F)} F \in \langle i\rangle\mathcal{S}$, and when we repeat the Kraus-linearity calculation at the end of Section~\ref{sec:local} we get $\mathcal{D}_{\mathrm{reach}} \circ \mathcal{F} = \mathrm{id}$. Since $k \ge 1$, there are distinct computational-basis strings $x \neq y \in \{0, 1\}^k$, so the proofs of Theorem~\ref{thm:instantiation}\textup{(ii)--(iii)} apply verbatim with $m \le \Delta n$.
+\end{proof}
+
+
+\section{Discussion}\label{sec:discussion}
+
+In Lemma~\ref{lem:local-commutator} we use the minimum-weight corrections $E_j$ only through the condition $E_{j'}^\dagger F E_j \in \langle i\rangle \mathcal{S}$ whenever $|j| \le h n$ and $\mathrm{wt}(F) \le r_*$. If a fixed syndrome decoder has \emph{coset-correct} corrections on all syndromes with $|j| \le h n + r_* \Delta$ (including an efficient decoder when one is available), meaning that its corrections lie in the same stabilizer coset as a minimum-weight correction, then our proofs of Lemma~\ref{lem:local-commutator}, pre-storage Pauli-span recovery, and Theorems~\ref{thm:main-local}--\ref{thm:instantiation} hold verbatim for it.
+
+A main limitation of our proof is that in Proposition~\ref{prop:confinement} we assume exact stationarity $\mathcal{E}_{0 \to t}(\sigma_\beta) = \sigma_\beta$. Suppose a channel fixes $\sigma_\beta$ only up to a trace-norm error $\|\mathcal{E}_{0 \to t}(\sigma_\beta) - \sigma_\beta\|_1 \le \nu$. Then $\mathcal{E}_{0 \to t}(e^{-\beta H}) - e^{-\beta H} = Z_\beta(\mathcal{E}_{0 \to t}(\sigma_\beta) - \sigma_\beta)$, so when we dominate the compressed state by $e^{3\beta\lambda n/2} e^{-\beta H}$ we pick up a factor $e^{3\beta\lambda n/2} Z_\beta \nu$ where $Z_\beta \ge 2^k$ already at $V = 0$, and our confinement argument no longer applies unless $\nu$ is exponentially small in $\beta n$. Unrestricted approximate stationarity alone does not suffice in general. Under $\|V\| \le \varepsilon n$, if we bias an auxiliary check qubit with energy $-\varepsilon n$ on its excited level, then the bare code sector is exponentially unlikely in $\sigma_\beta$, and a bounded-rate local evolution whose Gibbs residual is exponentially small may rotate a logical state.
+
+Ideal infinite-time Davies generators preserve $\sigma_\beta$ exactly, though they need not belong to the Heisenberg-filtered class that we study (Remark~5.7(ii)), and their behavior under generic weak perturbations, which split the code-space degeneracy, is not controlled by our argument. For the four-dimensional toric code with thermal encoding under local-strength perturbations, Liu, Ma, and Fang~\cite[Proposition~S5]{LMF26} absorb approximate Gibbs stationarity additively, whereas the analogous question for concrete physical approximate samplers on good qLTCs is open.
+
+\begin{openquestion}[Finite-precision CKG and finite-time Davies samplers]\label{oq:approx-gibbs}
+Under local-strength perturbations $\sup_i \sum_{X \ni i} \|v_X\| \le \varepsilon_0$, do the bare-input exponential storage bounds of Theorems~\ref{thm:main-local}--\ref{thm:main-filtered} persist for concrete finite-precision implementations of the CKG quantum Gibbs samplers and for finite-time weak-coupling Davies generators of $H_0 + V$, with a truncation tolerance that does not decay exponentially in $\beta n$?
+\end{openquestion}
+
+
+\appendix
+\section{Proofs for the CKG quantum Gibbs samplers}\label{app:ckg}
+
+In this appendix, we prove the frequency-space and energy-basis estimates for the Chen--Kastoryano--Gily\'en samplers stated in Section~\ref{sec:filtered}. We keep the notation and standing assumptions of that section.
+
+\begin{proof}[Proof of Lemma~\ref{lem:oft}]
+(a) Since $f \in L^2(\mathbb{R})$ and $F$ is bounded, the map $\omega \mapsto \hat{F}(\omega)$ is the entrywise Fourier transform of $t \mapsto f(t) F(t)$ in $L^2(\mathbb{R}; \mathcal{B}(\mathcal{H}_{\mathrm{phys}} \otimes \mathcal{H}_R))$, so applying Plancherel entrywise yields the identity.
+
+(b) We integrate Lemma~\ref{lem:evolved}(a)--(b) against $(2\pi)^{-1/2}|f(t)|$ and use $\int |f(t)||t|\,dt \le \beta \|f\|_1$. For $\hat{A}^a(\omega)^\dagger$, we write $\hat{A}^a(\omega)^\dagger = (2\pi)^{-1/2}\int (A^a)^\dagger(t) e^{i\omega t} f(t)\,dt$ and apply the same estimate to $(A^a)^\dagger$.
+
+(c) The integrand $z \mapsto f(z) e^{-i\omega z} e^{iHz} A^a e^{-iHz} Q_b$ is entire and has Gaussian decay as $|\operatorname{Re} z| \to \infty$, uniformly on horizontal strips. We shift the contour to $z = t + i\tau$ with $\tau > 0$. Along this line, we have $|f(t + i\tau)| = e^{\tau^2/\beta^2} |f(t)|$, $|e^{-i\omega(t+i\tau)}| = e^{\omega\tau}$, $\|e^{iH(t+i\tau)}\| = \|e^{-\tau H}\| = e^{-E_{\min}\tau}$, and $\|e^{-iH(t+i\tau)} Q_b\| = \|e^{\tau H} Q_b\| \le e^{b n \tau}$. Hence
+\[
+    \bigl\|\hat{A}^a(\omega) Q_b\bigr\| \le \|A^a\|\,\|f\|_1 (2\pi)^{-1/2} \exp\!\bigl(\tau^2/\beta^2 - \tau(E_{\min} - b n - \omega)\bigr).
+\]
+Setting $\tau = \frac{\beta^2}{2}(E_{\min} - b n - \omega) > 0$, we obtain the claimed Gaussian tail.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:mass}]
+For $\gamma_G$, we use $\int \gamma_G(\omega)\,d\omega = \sqrt{2\pi}/\beta < 8/\beta$ together with $\|\hat{A}^a(\omega)\| \le \|A^a\|\,\|f\|_1 (2\pi)^{-1/2}$. For $\gamma_M$, we set $\omega_* := \min\{E_{\min} - b n,\, -1/(2\beta)\}$ and split $\mathbb{R}$ into three disjoint intervals:
+\begin{enumerate}
+    \item $\omega \ge -1/(2\beta)$, where $\int_{-1/(2\beta)}^\infty \gamma_M(\omega)\,d\omega = 1/\beta$;
+    \item $\omega_* \le \omega < -1/(2\beta)$, an interval of length $-1/(2\beta) - \omega_* \le \max(0, b n - E_{\min}) \le (b + \varepsilon)n$, where $\gamma_M \le 1$;
+    \item $\omega < \omega_* \le E_{\min} - b n$, where $\gamma_M \le 1$ and Lemma~\ref{lem:oft}(c) gives a Gaussian tail integral bounded by $\int_0^\infty e^{-p\beta^2 u^2 / 4}\,du = \sqrt{\pi}/(\sqrt{p}\beta) \le \sqrt{2\pi}/\beta$.
+\end{enumerate}
+Since $(1 + \sqrt{2\pi})/\beta < 8/\beta$, summing the three contributions completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:diss}]
+First, $X \mapsto \sum_a \int \gamma(\omega) \hat{A}^a(\omega)^\dagger X \hat{A}^a(\omega)\,d\omega$ is completely positive. By $0 \le \gamma \le 1$ and Lemma~\ref{lem:oft}(a), we have
+\[
+    \Bigl\|\sum_a \int_{\mathbb{R}} \gamma(\omega) \hat{A}^a(\omega)^\dagger \hat{A}^a(\omega)\,d\omega\Bigr\|
+    \le \Bigl\|\sum_a \int_{\mathbb{R}} |f(t)|^2 A^a(t)^\dagger A^a(t)\,dt\Bigr\|
+    \le \sum_a \|A^a\|^2 \le 1.
+\]
+Since $\|D\| \le 1$, we obtain $\|\Phi_\gamma^\dagger(D)\| \le 2$.
+
+Next, we use the algebraic identity (which does not assume $D$ is Hermitian)
+\[
+    \Phi_\gamma^\dagger(D) = \frac{1}{2} \sum_a \int_{\mathbb{R}} \gamma(\omega)\,\hat{A}^a(\omega)^\dagger [D, \hat{A}^a(\omega)]\,d\omega - \frac{1}{2} \sum_a \int_{\mathbb{R}} \gamma(\omega)\,[D, \hat{A}^a(\omega)^\dagger] \hat{A}^a(\omega)\,d\omega.
+\]
+\emph{First term.} By operator Cauchy--Schwarz for $\sum_a \int X_a(\omega)^\dagger Y_a(\omega)\,d\mu(\omega)$ and $0 \le \gamma \le 1$,
+\[
+    \Bigl\|\sum_a \int \gamma\,\hat{A}^{a\dagger}[D, \hat{A}^a] Q_{5\lambda/2}\Bigr\|
+    \le \Bigl\|\sum_a \int \hat{A}^{a\dagger} \hat{A}^a\Bigr\|^{1/2}
+        \Bigl\|\sum_a \int Q_{5\lambda/2}[D, \hat{A}^a]^\dagger [D, \hat{A}^a] Q_{5\lambda/2}\Bigr\|^{1/2}.
+\]
+The first factor is at most $1$ by Lemma~\ref{lem:oft}(a). We apply Lemma~\ref{lem:oft}(a) to $F(t) = [D, A^a(t)] Q_{5\lambda/2}$ and then Lemma~\ref{lem:evolved}(b) at $j = 5/2 \le 12$ (rescaled by $\|A^a\|$), together with $\int |f|^2 t^2\,dt = \beta^2 / 4$, to bound the second factor by
+\[
+    \Bigl(\sum_a \|A^a\|^2 \int |f(t)|^2 (6 + 4\varepsilon n |t|)^2\,dt\Bigr)^{1/2} e^{-\eta n}
+    \le (6 + 2\varepsilon n \beta)\,e^{-\eta n}.
+\]
+
+\emph{Second term.} We insert $I = Q_{11\lambda/2} + (I - Q_{11\lambda/2})$ and split
+\[
+    [D, \hat{A}^{a\dagger}] \hat{A}^a Q_{5\lambda/2}
+    = [D, \hat{A}^{a\dagger}] Q_{11\lambda/2} \hat{A}^a Q_{5\lambda/2}
+      + [D, \hat{A}^{a\dagger}] (I - Q_{11\lambda/2}) \hat{A}^a Q_{5\lambda/2}.
+\]
+Set $K_a := \|A^a\|\,\|f\|_1 (2\pi)^{-1/2}$. By Lemma~\ref{lem:oft}(b) at $j = 11/2 \le 12$, the first piece has norm at most $K_a (6 + 4\varepsilon n \beta) e^{-\eta n} \|\hat{A}^a(\omega) Q_{5\lambda/2}\|$. For the second piece, we have $\|[D, \hat{A}^{a\dagger}]\| \le 2 K_a$, and Lemma~\ref{lem:oft}(b) at $j = 5/2$ together with $\min\{u, v\} \le \sqrt{uv}$ yields
+\[
+    \bigl\|(I - Q_{11\lambda/2}) \hat{A}^a(\omega) Q_{5\lambda/2}\bigr\|
+    \le \min\bigl\{ 2 K_a e^{-\eta n},\ \|\hat{A}^a(\omega) Q_{5\lambda/2}\| \bigr\}
+    \le \sqrt{2 K_a}\,e^{-\eta n / 2} \|\hat{A}^a(\omega) Q_{5\lambda/2}\|^{1/2}.
+\]
+We integrate both pieces against $\gamma(\omega)$ using Corollary~\ref{cor:mass} with $b = 5\lambda/2$ and $p \in \{1, \tfrac{1}{2}\}$, which produces for every $a$ a prefactor $K_a^2 = \|A^a\|^2 \|f\|_1^2 / (2\pi) = \|A^a\|^2 \beta / \sqrt{2\pi}$. Summing over $a$ via $\sum_a \|A^a\|^2 \le 1$ and $5\lambda/2 = 10 \varepsilon_0$ yields the stated bound.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:coh}]
+We define
+\[
+    K := \sum_{a \in \mathcal{A}} \int_{\mathbb{R}} \gamma(\omega)\,\hat{A}^a(\omega)^\dagger \hat{A}^a(\omega)\,d\omega.
+\]
+By $0 \le \gamma \le 1$ and Lemma~\ref{lem:oft}(a), we have $0 \le K \le I$. In an orthonormal energy eigenbasis $H |i\rangle = E_i |i\rangle$, the prescription of~\cite[Lemma~II.1 and Eq.~(2.5)]{CKG25} reads
+\begin{equation}\label{eq:ckg-energy}
+    (B_\gamma)_{ij} = \frac{i}{2}\tanh\!\left(\frac{\beta(E_i - E_j)}{4}\right) K_{ij}.
+\end{equation}
+Each summand of $K_{ij}$ through an intermediate eigenstate $|l\rangle$ uses Bohr frequencies $\nu_1 = E_l - E_j$ and $\nu_2 = E_l - E_i$, whose difference $\nu_1 - \nu_2 = E_i - E_j$ produces the same multiplier for every term. By~\cite[Lemma~II.1]{CKG25}, $B_\gamma$ is determined only up to adding a real multiple of the identity, which changes neither $\mathcal{L}_\beta$ nor any commutator below, so we fix~\eqref{eq:ckg-energy}. Writing $K(t) := e^{itH} K e^{-itH}$, we obtain the time-domain form
+\begin{equation}\label{eq:ckg-time}
+    B_\gamma = \frac{1}{\beta} \int_0^\infty \frac{K(t) - K(-t)}{\sinh(2\pi t / \beta)}\,dt.
+\end{equation}
+To check~\eqref{eq:ckg-time} entrywise, note that $(K(t) - K(-t))_{ij} = 2i \sin((E_i - E_j)t) K_{ij}$. Substituting $x = 2\pi t / \beta$ reduces~\eqref{eq:ckg-time} to the scalar identity $\int_0^\infty \frac{\sin(ux)}{\sinh x}\,dx = \frac{\pi}{2}\tanh(\frac{\pi u}{2})$ at $u = \beta(E_i - E_j)/(2\pi)$. Both sides vanish at $u = 0$. For $u \neq 0$, we expand $\frac{1}{\sinh x} = 2\sum_{j \ge 0} e^{-(2j+1)x}$ and integrate term by term (justified by absolute integrability against $|\sin(ux)|$) to obtain $2u \sum_{j \ge 0} ((2j+1)^2 + u^2)^{-1}$. Conversely, we expand $g(x) := \sinh(u(\pi/2 - x))/(u\cosh(u\pi/2))$ on $[0, \pi/2]$ in an odd-frequency cosine series (even at $0$, odd at $\pi/2$). Integrating by parts twice with $g'' = u^2 g$, $g'(0) = -1$, and $g(\pi/2) = 0$ yields Fourier coefficients $4/(\pi((2j+1)^2 + u^2))$, and evaluating the absolutely convergent series at $x = 0$ yields $g(0) = \tanh(\pi u/2)/u = \frac{4}{\pi}\sum_{j \ge 0}((2j+1)^2 + u^2)^{-1}$.
+
+Since $\|K\| \le 1$, we have $\|K(t) - K(-t)\| \le \min(2,\, 4\|H\| t)$ for all $t > 0$. We split~\eqref{eq:ckg-time} at $t = \beta / (1 + \beta\|H\|)$ and $t = \beta$, and use $\sinh x \ge x$ ($x > 0$) and $\int_a^\infty (\sinh x)^{-1}\,dx = \log\coth(a/2) \le \log(1 + 2/a)$, to obtain $\|B_\gamma\| \le C\log(2 + \beta\|H\|)$.
+
+To bound $\|[D, B_\gamma] Q_{5\lambda/2}\|$, we split~\eqref{eq:ckg-time} at $t_0 := \beta e^{-\eta n}$. On $(0, t_0)$, the bounds $\|K(t) - K(-t)\| \le 4\|H\| t$, $\|D\| \le 1$, and $\sinh(2\pi t/\beta) \ge 2\pi t/\beta$ contribute at most $\frac{4}{\pi}\beta\|H\| e^{-\eta n}$. For $t \ge t_0$, we set $W := 2\|H\| + \frac{2\sqrt{\eta n}}{\beta}$ and let $K_W$ be the integral for $K$ restricted to $|\omega| \le W$. Shifting the contour in Lemma~\ref{lem:oft}(c) to $\operatorname{Im} z = \tau = -\operatorname{sgn}(\omega)\frac{\beta^2}{2}(|\omega| - 2\|H\|)$ and using $\|e^{\pm \tau H}\| \le e^{|\tau|\|H\|}$, we have for all $|\omega| > 2\|H\|$,
+\[
+    \|\hat{A}^a(\omega)\| \le \frac{\|A^a\|\,\|f\|_1}{\sqrt{2\pi}}\,\exp\!\Bigl(-\frac{\beta^2}{4}(|\omega| - 2\|H\|)^2\Bigr).
+\]
+We square this bound and use $\|f\|_1^2 = \sqrt{2\pi}\,\beta$, $\gamma \le 1$, $\sum_a \|A^a\|^2 \le 1$, and $\int_a^\infty e^{-\beta^2 v^2/2}\,dv \le \frac{\sqrt{\pi/2}}{\beta} e^{-\beta^2 a^2 / 2}$ to obtain $\|K - K_W\| \le e^{-2\eta n}$ for all $n \ge 1$. For $K_W(t)$, expanding both Fourier integrals expresses $K_W(t)$ as a sum over $a$ and integral over $|\omega| \le W$ and $s, u \in \mathbb{R}$ of $A^{a\dagger}(t + s) A^a(t + u)$ with scalar weight of magnitude at most $|f(s) f(u)|/(2\pi)$. Applying Lemma~\ref{lem:evolved}(c) with $j = 5/2 \le 9$ and $\int |s f(s)|\,ds \le \beta \|f\|_1$, we find for every $t \in \mathbb{R}$,
+\[
+    \bigl\|[D, K_W(t)] Q_{5\lambda/2}\bigr\|
+    \le \frac{2W \|f\|_1^2}{2\pi}\bigl(16 + 8\varepsilon n(|t| + \beta)\bigr) e^{-\eta n}.
+\]
+Since $\|H\| \le m + \|V\| \le (\Delta + \varepsilon_0)n$ by Proposition~\ref{prop:qltc-soundness}, we have $W \le C'_\beta n$, and therefore
+\[
+    \bigl\|[D, K_W(\pm t)] Q_{5\lambda/2}\bigr\| \le C''_\beta n^2(1 + |t|) e^{-\eta n},
+    \qquad
+    \bigl\|[D, (K - K_W)(\pm t)] Q_{5\lambda/2}\bigr\| \le 2 e^{-2\eta n} \le 2 e^{-\eta n}.
+\]
+Comparing with $1/t$ on $[\beta e^{-\eta n}, \beta]$ and exponential decay on $[\beta, \infty)$, we have
+\[
+    \frac{1}{\beta} \int_{\beta e^{-\eta n}}^\infty \frac{1 + t}{\sinh(2\pi t / \beta)}\,dt \le C'(1 + \eta n + \beta).
+\]
+Combining the $(0, t_0)$ and $[t_0, \infty)$ parts in~\eqref{eq:ckg-time} yields $\|[D, B_\gamma] Q_{5\lambda/2}\| \le C_\beta n^3 e^{-\eta n}$.
+\end{proof}
+
+
+\section{Proofs of KMS spectral-gap collapse and reachability invariance}\label{app:extra}
+
+\begin{proof}[Proof of Theorem~\ref{thm:instantiation}\textup{(iii)}]
+Suppose that $\mathcal{E}_{0 \to t} = e^{t\mathcal{L}}$ is generated by a time-independent Lindbladian $\mathcal{L}$ from Theorem~\ref{thm:instantiation}\textup{(ii)} satisfying KMS detailed balance with respect to $\sigma_\beta$. That is, $\mathcal{L}^\dagger$ is self-adjoint for $\langle A, B \rangle_{\sigma_\beta} = \operatorname{Tr}(\sigma_\beta^{1/2} A^\dagger \sigma_\beta^{1/2} B)$ and satisfies $\mathcal{L}(\Gamma_{\sigma_\beta}(A)) = \Gamma_{\sigma_\beta}(\mathcal{L}^\dagger(A))$, where $\Gamma_{\sigma_\beta}(A) := \sigma_\beta^{1/2} A \sigma_\beta^{1/2}$. If $\dim\ker(\mathcal{L}^\dagger) \ge 2$, then $\mathrm{gap}_{\mathrm{KMS}}(\mathcal{L}) = 0$ by definition. Otherwise $\ker(\mathcal{L}^\dagger) = \mathbb{C} I$ and $-\mathcal{L}^\dagger \ge g(I - \Pi_I)$ on $L^2(\sigma_\beta)$, where $g := \mathrm{gap}_{\mathrm{KMS}}(\mathcal{L}) > 0$ and $\Pi_I(A) = \operatorname{Tr}(\sigma_\beta A) I$.
+
+For any initial state $\rho_0$, we set $Y_t := e^{t\mathcal{L}}(\rho_0) - \sigma_\beta$ and $A_t := \sigma_\beta^{-1/2} Y_t \sigma_\beta^{-1/2}$. Then $\operatorname{Tr}(\sigma_\beta A_0) = \operatorname{Tr}(Y_0) = 0$ and $A_t = e^{t\mathcal{L}^\dagger}(A_0)$ by KMS intertwining. Applying Schatten H\"older's inequality ($\frac{1}{4} + \frac{1}{2} + \frac{1}{4} = 1$) to $Y_t = \sigma_\beta^{1/4}(\sigma_\beta^{1/4} A_t \sigma_\beta^{1/4})\sigma_\beta^{1/4}$, we obtain
+\[
+    \|Y_t\|_1 \le \|\sigma_\beta^{1/4}\|_4\,\|\sigma_\beta^{1/4} A_t \sigma_\beta^{1/4}\|_2\,\|\sigma_\beta^{1/4}\|_4
+    = (\operatorname{Tr}\sigma_\beta)^{1/2} \langle A_t, A_t \rangle_{\sigma_\beta}^{1/2}
+    \le e^{-g t} \langle A_0, A_0 \rangle_{\sigma_\beta}^{1/2}.
+\]
+At $t = 0$, expanding $Y_0 = \rho_0 - \sigma_\beta$ yields
+\[
+    \langle A_0, A_0 \rangle_{\sigma_\beta}
+    = \bigl\|\sigma_\beta^{-1/4}\rho_0\sigma_\beta^{-1/4}\bigr\|_2^2 - 1
+    \le \|\sigma_\beta^{-1}\|\,\|\rho_0\|_2^2
+    \le \|\sigma_\beta^{-1}\|.
+\]
+Since $0 \le H_0 \le m I \le \Delta n I$ (Proposition~\ref{prop:qltc-soundness}) and $\|V\| \le \varepsilon_0 n$, we have $\operatorname{spec}(H) \subseteq [-\varepsilon_0 n, (\Delta + \varepsilon_0)n]$. Thus $Z_\beta = \operatorname{Tr}(e^{-\beta H}) \le 2^n e^{\beta \varepsilon_0 n}$ and $\|e^{\beta H}\| \le e^{\beta(\Delta + \varepsilon_0)n}$, so
+\[
+    \|\sigma_\beta^{-1}\| = Z_\beta \|e^{\beta H}\| \le \exp\!\bigl((\log 2 + \beta(\Delta + 2\varepsilon_0))n\bigr) =: e^{\widetilde{C}_\beta n}.
+\]
+Choosing $\rho_0 \in \{\rho_0^{(x)}, \rho_0^{(y)}\}$ attaining $\|Y_t\|_1 \ge 1 - e^{-c n} \ge 1/2$ at $t = e^{c n}$ (from Section~\ref{sec:mixing-gap}), we obtain at fixed $\beta \ge \beta_0$,
+\[
+    \frac{1}{2} \le \exp\!\left(\frac{\widetilde{C}_\beta}{2} n - g e^{c n}\right),
+    \qquad\text{so}\qquad
+    g \le \left(\frac{\widetilde{C}_\beta}{2} n + \log 2\right) e^{-c n} \le e^{-c'' n}
+\]
+for every $0 < c'' < c$ and all sufficiently large $n$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:barrier-commutator}]
+We first verify that reachability representatives are unique up to stabilizers. Suppose $P \in \mathcal{P}_n$ is reached from $I$ by a single-qubit path $I = P_0, \dots, P_\ell = P$ of maximum energy at most $E_*$, with $\sigma(P) = j \in \Sigma_{\mathrm{reach}}$, and let $I = Q_0, \dots, Q_q = E_j$ be the defining path for $E_j$. Consider the concatenated sequence
+\[
+    I = P_0, P_1, \dots, P_\ell = P = Q_q^\dagger Q_q P,\; Q_q^\dagger Q_{q-1} P,\; \dots,\; Q_q^\dagger Q_0 P = E_j P.
+\]
+Because Pauli strings commute up to $\pm 1$, each step from $Q_q^\dagger Q_s P$ to $Q_q^\dagger Q_{s-1} P$ multiplies by the same single-qubit Pauli up to phase as $Q_s \mapsto Q_{s-1}$, and its syndrome is $\sigma(Q_q^\dagger Q_s P) = j \oplus \sigma(Q_s) \oplus j = \sigma(Q_s)$ of energy $E(Q_s) \le E_*$. Thus $E_j P \in \mathcal{N}(\mathcal{S})$ is reached from $I$ by a single-qubit path of maximum energy at most $E_* < E_{\mathrm{bar}}$, so~\eqref{eq:pauli-barrier} forces $E_j P \in \langle i\rangle \mathcal{S}$.
+
+By linearity, it suffices to show $[D_{\mathrm{reach}}, F \otimes I_R](\Pi_j \otimes I_R) = 0$ for every Pauli string $F \in \mathcal{P}_n$ with $\operatorname{wt}(F) \le r_*$ and every $j \in \operatorname{im}(\sigma)$ with $|j| \le h n$. Write $F = q_1 \cdots q_s$ as a product of $s \le r_*$ single-qubit Paulis, and set $j' := j \oplus \sigma(F)$, so that $F \Pi_j = \Pi_{j'} F \Pi_j$. Each single-qubit multiplication shifts energy by at most $\Delta$, so every intermediate syndrome $j \oplus \sigma(q_1 \cdots q_t)$ ($0 \le t \le s$) has energy at most $|j| + r_* \Delta \le h n + r_* \Delta \le E_*$ by~\eqref{eq:barrier-gap}.
+
+\emph{Case 1: $j \in \Sigma_{\mathrm{reach}}$.} Appending $E_j q_1, \dots, E_j F$ to the path for $E_j$ builds a single-qubit path to $E_j F$ of maximum energy at most $E_*$. Thus $j' = \sigma(E_j F) \in \Sigma_{\mathrm{reach}}$, and uniqueness gives $E_{j'} E_j F \in \langle i\rangle \mathcal{S}$, so $E_{j'} F E_j = \omega S$ for a phase $\omega \in \{\pm 1, \pm i\}$ and $S \in \mathcal{S}$. Setting $W_l := E_l W$ (so $\Pi_l = W_l W_l^\dagger$ and $S W = W$), we have $F W_j = \omega W_{j'}$ and $F \Pi_j = \omega W_{j'} W_j^\dagger$. Since $D_{\mathrm{reach}}(\Pi_l \otimes I_R) = (W_l \otimes I_R) A (W_l^\dagger \otimes I_R)$ for $l \in \Sigma_{\mathrm{reach}}$, we compute
+\begin{align*}
+    D_{\mathrm{reach}} (F \otimes I_R) (\Pi_j \otimes I_R)
+    &= \omega (W_{j'} \otimes I_R) A (W_{j'}^\dagger W_{j'} W_j^\dagger \otimes I_R)
+    = \omega (W_{j'} \otimes I_R) A (W_j^\dagger \otimes I_R) \\
+    &= (F W_j \otimes I_R) A (W_j^\dagger \otimes I_R)
+    = (F \otimes I_R) D_{\mathrm{reach}} (\Pi_j \otimes I_R).
+\end{align*}
+
+\emph{Case 2: $j \notin \Sigma_{\mathrm{reach}}$.} Then $j' \notin \Sigma_{\mathrm{reach}}$ as well: if $j' \in \Sigma_{\mathrm{reach}}$ via a path of maximum energy at most $E_*$ ending at $P_\ell$ with $\sigma(P_\ell) = j'$, then appending the reversed steps $q_s, \dots, q_1$ visits intermediate syndromes $j' \oplus \sigma(q_s \cdots q_{t+1}) = j \oplus \sigma(q_1 \cdots q_t)$ of energy at most $|j| + r_* \Delta \le E_*$, reaching $j$ and contradicting $j \notin \Sigma_{\mathrm{reach}}$. For every $l \notin \Sigma_{\mathrm{reach}}$, Equation~\eqref{eq:reach-decoder} yields
+\[
+    D_{\mathrm{reach}} (\Pi_l \otimes I_R) = \Pi_l \otimes \widetilde{A}, \qquad \widetilde{A} := \operatorname{Tr}_{\mathrm{log}}\!\bigl[(\tau_0 \otimes I_R) A\bigr] \in \mathcal{B}(\mathcal{H}_R),
+\]
+independent of $l$. Since both $j, j' \notin \Sigma_{\mathrm{reach}}$, we obtain
+\[
+    D_{\mathrm{reach}} (F \otimes I_R) (\Pi_j \otimes I_R)
+    = D_{\mathrm{reach}} (\Pi_{j'} F \Pi_j \otimes I_R)
+    = (\Pi_{j'} F \Pi_j) \otimes \widetilde{A}
+    = (F \otimes I_R) D_{\mathrm{reach}} (\Pi_j \otimes I_R).
+\]
+Summing over all $|j| \le h n$ completes the proof.
+\end{proof}
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{DRLV26}
+
+\bibitem[AE15]{AE15}
+D.~Aharonov and L.~Eldar,
+\emph{Quantum locally testable codes},
+SIAM J.\ Comput.\ \textbf{44} (2015), no.~5, 1230--1262, arXiv:1310.5664,
+\href{https://doi.org/10.1137/140975498}{doi:10.1137/140975498}
+
+\bibitem[BDL26]{BDL26}
+S.~Balasubramanian, M.~Davydova, and T.-C.~Lin,
+\emph{A passive self-correcting quantum memory in three dimensions},
+arXiv:2605.10943v1 (2026).
+
+\bibitem[BHM10]{BHM10}
+S.~Bravyi, M.~B.~Hastings, and S.~Michalakis,
+\emph{Topological quantum order: stability under local perturbations},
+J.\ Math.\ Phys.\ \textbf{51} (2010), no.~9, 093512, arXiv:1001.0344,
+\href{https://doi.org/10.1063/1.3490195}{doi:10.1063/1.3490195}
+
+\bibitem[CKG25]{CKG25}
+C.-F.~Chen, M.~J.~Kastoryano, and A.~Gily\'en,
+\emph{An efficient and exact noncommutative quantum {G}ibbs sampler},
+arXiv:2311.09207v2 (2025).
+
+\bibitem[CHLT26]{CHLT26}
+Y.~Chen, M.~M.-Y.~Huang, Y.~Liu, and E.-C.~Tang,
+\emph{Cubical sheaf complexes with constant expansion with applications to asymptotically good {qLTCs}},
+arXiv:2609.28028v1 (2026).
+
+\bibitem[DKLP02]{DKLP02}
+E.~Dennis, A.~Kitaev, A.~Landahl, and J.~Preskill,
+\emph{Topological quantum memory},
+J.\ Math.\ Phys.\ \textbf{43} (2002), no.~9, 4452--4505, arXiv:quant-ph/0110143,
+\href{https://doi.org/10.1063/1.1499754}{doi:10.1063/1.1499754}
+
+\bibitem[DRLV26]{DRLV26}
+W.~{De Roeck}, A.~Lucas, and N.~Vandenbosch,
+\emph{Robust thermal topological order in sound quantum codes},
+arXiv:2612.17064v1 (2026).
+
+\bibitem[DLV24]{DLV24}
+I.~Dinur, T.-C.~Lin, and T.~Vidick,
+\emph{Expansion of high-dimensional cubical complexes: with application to quantum locally testable codes},
+Proc.\ 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS), 2024, pp.~379--385, arXiv:2402.07476v3,
+\href{https://doi.org/10.1109/FOCS61266.2024.00031}{doi:10.1109/FOCS61266.2024.00031}
+
+\bibitem[GGJ26]{GGJ26}
+W.~Gay and F.~{Granha Jeronimo},
+\emph{Asymptotically good quantum locally testable codes},
+arXiv:2609.20780v2 (2026).
+
+\bibitem[Hay26]{Hay26}
+P.~Hayden,
+\emph{Robust passive quantum memory in three dimensions, {P}art {I}: Thermal and zero-temperature perturbative stability},
+arXiv:2611.21749v1 (2026).
+
+\bibitem[HGL24]{HGL24}
+Y.~Hong, J.~Guo, and A.~Lucas,
+\emph{Quantum memory at nonzero temperature in a thermodynamically trivial system},
+arXiv:2403.10599v3 (2025).
+
+\bibitem[LMF26]{LMF26}
+J.~Liu, D.~Ma, and J.~Fang,
+\emph{Robust quantum memory in thermal equilibrium},
+arXiv:2611.36879v1 (2026).
+
+\bibitem[Luc26]{Luc26}
+A.~Lucas,
+\emph{Robust emergent symmetry at finite energy density in quantum {LDPC} codes with linear confinement},
+arXiv:2612.20977v1 (2026).
+
+\bibitem[RPBK26]{RPBK26}
+T.~Rakovszky, B.~Placke, N.~P.~Breuckmann, and V.~Khemani,
+\emph{Bottlenecks in quantum channels and finite temperature phases of matter},
+arXiv:2412.09598v2 (2026).
+
+\bibitem[YLKR26]{YLKR26}
+C.~Yin, Y.~Li, V.~Khemani, and T.~Rakovszky,
+\emph{Provably stable quantum thermal phases of matter},
+arXiv:2612.17294v1 (2026).
+
+\end{thebibliography}
+
+\end{document}

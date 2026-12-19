@@ -1,12 +1,12 @@
-cff-version: "v2"
+cff-version: 1.2.0
 message: "If you cite this manuscript, please use the metadata below."
-title: "Good Quantum Locally Testable Codes Make Passive Memories That Survive Low-Temperature Noise and Weak Perturbations"
+title: "Constant-Rate Passive Quantum Memories Survive Thermal Noise and Perturbations Exponentially Long"
 type: article
 authors:
   - family-names: "Goel"
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
-version: "v2"
-date-released: "2026-12-17"
-doi: "10.5281/zenodo.25348896"
+version: "v3"
+date-released: "2026-12-19"
+doi: "10.5281/zenodo.25348895"
 repository-code: "https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory"

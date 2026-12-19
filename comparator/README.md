@@ -1,6 +1,6 @@
 # Comparing the statements
 
-`Challenge.lean` states the theorems of `lean/PassiveMemory/Paper/Statements.lean` with their proofs left open. It imports only the definition files `PassiveMemory/Defs/*.lean` and Mathlib. `comparator.json` lists the theorems and permits only the axioms `propext`, `Classical.choice` and `Quot.sound`. `lake comparator` builds both sides in a sandbox. It checks that each listed theorem is proved in the library with exactly the challenge's statement, using only those axioms.
+`Challenge.lean` states the 78 theorems of `lean/PassiveMemory/Paper/Statements.lean` with their proofs left open. It imports only the definition files `PassiveMemory/Defs/*.lean` (13 files) and Mathlib. `comparator.json` lists the 78 theorems and permits only the axioms `propext`, `Classical.choice` and `Quot.sound`. `lake comparator` builds both sides in a sandbox. It checks that each listed theorem is proved in the library with exactly the challenge's statement, using only those axioms.
 
 ## How to run
 
