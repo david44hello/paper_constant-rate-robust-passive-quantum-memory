@@ -11,7 +11,8 @@ public import PassiveMemory.Proofs.CkgDiss_comm_lift
 public import PassiveMemory.Proofs.CkgDiss_second_pointwise
 public import PassiveMemory.Proofs.CkgDiss_int_bound
 public import PassiveMemory.Proofs.CkgDiss_split
-public import PassiveMemory.Defs.Operators
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -126,8 +127,7 @@ theorem d55_split {ι : Type*} [Fintype ι] (φ : (E →L[ℂ] E) →⋆ₐ[ℂ]
 Proof. Bound `|⟨u, M v⟩|` for `M` the left side: `⟨u, ∫ F⟩ = ∫ ⟨u, F⟩` (`integral_inner`),
 `⟨u, X† Z Y v⟩ = ⟨X u, Z Y v⟩` (`adjoint_inner_left`), so
 `|⟨u, M v⟩| ≤ ‖Z‖ Σ_a ∫ γ ‖X_a u‖ ‖Y_a v‖ ≤ ‖Z‖ (Σ∫ γ‖X_a u‖²)^{1/2} (Σ∫ γ‖Y_a v‖²)^{1/2}`
-(pointwise `xy ≤ (s x² + y²/s)/2`, integrate, optimise `s`; or `integral_mul_le_Lp_mul_Lq` and the
-finite Cauchy–Schwarz `inner_mul_le_norm_mul_norm`); conclude with
+(the inequality of Cauchy and Schwarz for the sum over `a` and the integral over `ω`); conclude with
 `ContinuousLinearMap.opNorm_le_bound` and `u = M v`. -/
 theorem d55_cs {ι : Type*} [Fintype ι] (γ : ℝ → ℝ) (hγ : ∀ ω, 0 ≤ γ ω)
     (X Xd Y : ι → ℝ → G →L[ℂ] G) (hXd : ∀ a ω, Xd a ω = star (X a ω)) (Z : G →L[ℂ] G)

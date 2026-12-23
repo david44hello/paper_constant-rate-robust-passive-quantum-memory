@@ -3,7 +3,8 @@ module
 
 public import PassiveMemory.Proofs.CkgApi
 public import PassiveMemory.Proofs.Spectral
-public import PassiveMemory.Defs.Operators
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Positivity

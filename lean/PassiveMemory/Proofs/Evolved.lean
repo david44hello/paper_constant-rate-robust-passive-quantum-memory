@@ -2,7 +2,8 @@
 module
 
 public import PassiveMemory.Proofs.Windows
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.NoncommRing

@@ -4,8 +4,8 @@ module
 public import PassiveMemory.Proofs.FilteredBounds
 public import PassiveMemory.Proofs.Evolved
 public import PassiveMemory.Proofs.Reference
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

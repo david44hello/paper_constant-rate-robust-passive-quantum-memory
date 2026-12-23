@@ -6,7 +6,8 @@ public import PassiveMemory.Proofs.Encoding
 public import PassiveMemory.Proofs.Sizes
 public import PassiveMemory.Proofs.QubitBand
 public import PassiveMemory.Proofs.ReductionFiltered
-public import PassiveMemory.Defs.Filtered
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 
 /-!
 # Theorem 1.2(b) for CSS codes

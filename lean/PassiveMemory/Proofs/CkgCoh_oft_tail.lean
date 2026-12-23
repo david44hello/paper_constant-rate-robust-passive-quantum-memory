@@ -2,8 +2,8 @@
 module
 
 public import PassiveMemory.Proofs.CkgApi
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.Spectral
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

@@ -4,7 +4,8 @@ module
 public import PassiveMemory.Proofs.TransferDiamond
 public import PassiveMemory.Proofs.GibbsInvariance
 public import PassiveMemory.Proofs.FilteredBounds
-public import PassiveMemory.Defs.Filtered
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.AmpliationMaps
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

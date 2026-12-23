@@ -1,9 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
-public import PassiveMemory.Defs.CKG
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.Spectral
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

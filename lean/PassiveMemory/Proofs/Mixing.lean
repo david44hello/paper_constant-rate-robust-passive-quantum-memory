@@ -1,7 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PassiveMemory.Defs.Mixing
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.Unitary
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.LinearMap

@@ -1,7 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PassiveMemory.Defs.CSS
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dimension.Finite

@@ -2,7 +2,8 @@
 module
 
 public import PassiveMemory.Proofs.CheckBounds
-public import PassiveMemory.Defs.Operators
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 /-!

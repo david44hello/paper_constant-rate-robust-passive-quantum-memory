@@ -4,11 +4,8 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Mathlib.Analysis.Normed.Algebra.Exponential
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Lindblad
-public import PassiveMemory.Defs.Evolution
-public import PassiveMemory.Defs.Channels
-public import PassiveMemory.Defs.Filtered
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.ReductionLocal
 public import PassiveMemory.Proofs.ReductionUnitary
 public import PassiveMemory.Proofs.ReductionFiltered

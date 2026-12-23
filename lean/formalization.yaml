@@ -1,0 +1,190 @@
+version: v0.4
+project:
+  name: >-
+    Constant-rate passive quantum memories
+  description: >-
+    Compared theorems on passive quantum memories: n qubits with the check Hamiltonian H_0 of a
+    quantum code, plus a perturbation V of norm at most a small constant times n, a sum of terms on
+    a bounded number of qubits. The statements are for large n, and a fixed decoder acts once, at
+    the end. (1.1) Let a CSS code have bounded qubit incidence, linear soundness and linear
+    distance. Let a local Markovian dynamics with rates at most polynomial in n keep the Gibbs state
+    of H_0 + V, at any temperature below a fixed positive one. Then the decoder recovers the encoded
+    state up to exp(-cn) in diamond norm, until the time exp(cn). (1.2) The same for
+    Heisenberg-filtered generators of at most polynomial strength, and at each fixed temperature
+    below the threshold for the Gaussian and the shifted-Metropolis Gibbs samplers of Chen,
+    Kastoryano and Gilyen. Their jumps act on a bounded number of qubits and are closed under
+    adjoints, the squared norms sum to at most one, and the positive factor in front is at most
+    polynomial in n. At zero temperature, storage under the unitary evolution. (1.3) For good
+    quantum locally testable codes: one common exponent, and at each fixed temperature below the
+    threshold exponential lower bounds for the mixing times at a fixed accuracy below 1/2, and an
+    exponentially small KMS spectral gap for time-independent generators with KMS detailed balance.
+    (1.4) The same, with another decoder, for every Pauli stabilizer code with bounded qubit
+    incidence, nontrivial checks, at least one logical qubit and a linear Pauli energy barrier. The
+    existence of good quantum locally testable codes is a hypothesis of one theorem, main_1_3. No
+    other theorem has a hypothesis that stands for a result of others.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [quant-ph, math-ph]
+  msc2020: [81P73, 81P70, 82C10, 81S22]
+sources:
+- title: "Constant-Rate Passive Quantum Memories Survive Thermal Noise and Perturbations Exponentially Long"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25348895"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25348895
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The formalization follows version 4 (doi:10.5281/zenodo.25452022) and
+    covers Theorems 1.1 to 1.4. The words "explicit, polynomial-time
+    computable" in Theorem 1.3 and the second code family of the paper, [GGJ26, Theorem 4.14], are
+    not formalized.
+- title: "Cubical sheaf complexes with constant expansion with applications to asymptotically good qLTCs"
+  authors: [Y. Chen, M. M.-Y. Huang, Y. Liu, E.-C. Tang]
+  id: "arXiv:2609.28028"
+  type: paper
+  location: https://arxiv.org/abs/2609.28028
+  relationship: other
+  note: >-
+    Preprint, 2026. Theorem 1.2, the existence of asymptotically good quantum locally testable
+    codes, is the hypothesis CHLT26 of main_1_3.
+- title: "An efficient and exact noncommutative quantum Gibbs sampler"
+  authors: [C.-F. Chen, M. J. Kastoryano, A. Gilyen]
+  id: "arXiv:2311.09207"
+  type: paper
+  location: https://arxiv.org/abs/2311.09207
+  relationship: background
+  note: >-
+    Definition of the two samplers. Their detailed balance (Theorem I.1 there) is proved in the
+    library, not assumed.
+related_formalizations:
+- id: https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory/tree/6b668ac0384a26aebc1c5d0c44ccd7265020de96/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with versions 3 and 4 of the same paper. For the Gibbs samplers they
+    take as hypotheses the detailed balance, that the evolution consists of channels, and in some
+    theorems two estimates of the paper (Propositions 5.5 and 5.6). The present library reuses their
+    definitions and proofs, and it proves these facts.
+- id: https://github.com/david44hello/paper_constant-rate-robust-passive-quantum-memory/tree/d9b728cbae0b5b6ee018d8c839734ccbaafb5974/lean
+  relationship: builds-on
+  note: >-
+    The first registered version, PALOMAR-2026-12-19-000330, for version 2 of the same paper. It has
+    Theorems 1.1 and 1.2(c) for decoded observables, without the diamond norm, the filtered
+    generators, the samplers, and Theorems 1.3 and 1.4.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: PassiveMemoryChallenge
+  solution_module: PassiveMemorySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Constant-rate passive quantum memories
+  abstract: >-
+    Machine-checked proofs of the four main theorems of the source paper, on n qubits, in diamond
+    norm, with the decoder as a quantum channel. Bounded-degree CSS codes with linear soundness and
+    linear distance, and bounded-degree stabilizer codes with a linear energy barrier, store their
+    logical qubits for a time exponential in n under thermal noise at low temperature with rates at
+    most polynomial in n, and under small static perturbations, without active error correction and
+    with one decoding at the end. The dynamics are local Markovian, Heisenberg-filtered, the two
+    exact Gibbs samplers of Chen, Kastoryano and Gilyen, or unitary. At each fixed low temperature
+    the mixing times of these open dynamics are exponentially large, and the KMS gap is
+    exponentially small for time-independent generators with KMS detailed balance, if the code has a
+    logical qubit. The library also proves that both samplers satisfy KMS detailed balance and
+    generate quantum channels. The one outside input is the existence of asymptotically good quantum
+    locally testable codes, a hypothesis of main_1_3.
+status:
+  scope: >-
+    The twelve compared theorems state Theorems 1.1 to 1.4 of the paper. Eleven of them have no
+    outside result as a hypothesis. main_1_3 has one, the existence of good quantum locally testable
+    codes. Not formalized are the words "explicit, polynomial-time computable" in Theorem 1.3, the
+    second family of codes named in the paper, and the smaller points at the end of WHAT_TO_READ.md. The
+    library also proves the propositions and lemmas of the paper, detailed balance of the samplers,
+    and that a linear distance and linear energy confinement give a linear energy barrier, which are
+    not compared.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    The terms of a local generator have one finite index set for all times. For the local and the
+    filtered dynamics the evolution is a family of channels that solves the master equation in
+    integrated form; for the samplers it is the exponential of the generator. The stabilizer codes of
+    Theorem 1.4 may have trivial checks in the statements for the local, the filtered and the
+    unitary dynamics. AUDIT_NOTES.md lists these
+    points, and CLAIM_MAP.tsv lists the conditions of each theorem.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PassiveMemory
+  statements:
+  - source: "Theorem 1.1: storage under local Markovian dynamics, and exact recovery from Pauli noise. Every CSS code with qubit incidence at most Delta, soundness s in the sense of (Q3) and distance at least d_0 n, every choice of minimum-weight representatives, V a sum of terms on at most r qubits with norm at most lambda n / 4. beta >= beta_0. Conclusion for encodings, encodings with Pauli noise before storage, and preparations with outputs in ran P_(lambda/2), with error e^(-cn) until the time e^(cn). The generator has terms T on at most r_dyn qubits and rates at most K_0 n^alpha_0, and it annihilates the Gibbs state at almost every time. n_0 depends on Delta, r, r_dyn, s, d_0, K_0, alpha_0 only. The local terms have one finite index set for all times. The evolution is a family of channels that solves the integrated master equation."
+    lean: PassiveMemory.main_1_1
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.1 for locally testable codes with the usual soundness. As Theorem 1.1, with (Q1), (Q2), no zero rows and the normalized soundness rho of both check matrices in place of (Q3): s = rho R_0 / w. With the exact recovery from Pauli noise before storage."
+    lean: PassiveMemory.main_1_1_locally_testable
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.2(a): Heisenberg-filtered dynamics. Every CSS code with qubit incidence at most Delta, soundness s in the sense of (Q3) and distance at least d_0 n, every choice of minimum-weight representatives, V a sum of terms on at most r qubits with norm at most lambda n / 4. beta >= beta_0. The class of Proposition 5.2 over contractions on at most max(r, r_A) qubits, first-moment mass at most K_0 n^alpha_0, and channels that fix the Gibbs state. Error e^(-cn) until the time e^(cn). Conclusion for encodings, encodings with Pauli noise before storage, and preparations with outputs in ran P_(lambda/2)."
+    lean: PassiveMemory.main_1_2_a
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.2(b): the Gaussian and the shifted-Metropolis Gibbs samplers. Every CSS code with qubit incidence at most Delta, soundness s in the sense of (Q3) and distance at least d_0 n, every choice of minimum-weight representatives, V a sum of terms on at most r qubits with norm at most lambda n / 4. beta >= beta_0 fixed, 0 < kappa <= n^c_0, jumps on at most r_A qubits, closed under adjoints, with the sum of ||A^a||^2 at most 1. Error e^(-cn) until the time e^(cn). The evolution is exp(t kappa L_beta) itself. That it is a channel and that the Gibbs state is stationary is proved. Conclusion for encodings, encodings with Pauli noise before storage, and preparations with outputs in ran P_(lambda/2)."
+    lean: PassiveMemory.main_1_2_b
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.2(c): unitary storage at zero temperature. Code and decoder as in Theorem 1.1, V a sum of terms on at most r qubits with norm at most eps n, eps <= lambda / 4. Conclusion: a bound on the diamond-norm error of the storage, for encodings, encodings with Pauli noise before storage, and preparations with outputs in ran P_(lambda/2). Exact recovery from Pauli noise is not part of this statement. Theorem 1.1 (main_1_1) states it for the same code and decoder, for all large n. For Delta >= 1 and every n > 10 (r Delta / s + r) / d_0, in particular n >= n_loc, and |t| <= exp(eta n / 2), with the printed error (4 + 2 eps n) exp(-eta n / 2), where eta has r in place of r_*."
+    lean: PassiveMemory.main_1_2_c
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.3(i): storage with a common exponent, for every family with the cited properties. For every family of codes of positive length with the properties of [CHLT26, Theorem 1.2], s = rho c_m, Delta = 2w, one exponent c with r_* = max(r, r_dyn, r_A). With alpha n <= k <= n, a code space of dimension 2^k, and the exact recovery from Pauli noise before storage. The exponent c is for the local, the filtered and the sampler dynamics, the unitary evolution has the bound of Theorem 1.2(c). For every beta >= beta_0 (for the samplers fixed first) and all large members of the family. T = 0 is the unitary statement."
+    lean: PassiveMemory.main_1_3_i
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.3(ii): exponential lower bound for the mixing times. For every family of codes of positive length with the properties of [CHLT26, Theorem 1.2], s = rho c_m, Delta = 2w, one exponent c with r_* = max(r, r_dyn, r_A). For every fixed beta >= beta_0, every fixed accuracy in (0, 1/2) and all large members of the family: all three classes of dynamics, with the separation of any two orthogonal codewords."
+    lean: PassiveMemory.main_1_3_ii
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.3(iii): exponentially small KMS gap. For every family of codes of positive length with the properties of [CHLT26, Theorem 1.2], s = rho c_m, Delta = 2w, one exponent c with r_* = max(r, r_dyn, r_A). For every fixed beta >= beta_0, every fixed c'' < c and all large members of the family: every time-independent generator with KMS detailed balance whose evolution is a family of channels in the local or the filtered class, and both samplers."
+    lean: PassiveMemory.main_1_3_iii
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.3: such families exist. Given [CHLT26, Theorem 1.2] as the hypothesis CHLT26: a family of binary CSS codes with positive lengths n -> infinity, linear rate and distance, bounded row and column weights, linearly many checks of both types and normalized soundness. Then (i), (ii) and (iii) hold for it."
+    lean: PassiveMemory.main_1_3
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.4: stabilizer codes with a linear energy barrier, local and filtered dynamics. Every Pauli stabilizer code with qubit incidence at most Delta and Pauli energy barrier at least b n, reachability decoder at the level floor(3bn/4) with any reference density operator on the code space, V as in Theorem 1.1 with lambda = b/32. beta >= beta_0. Dynamics as in Theorems 1.1 and 1.2(a). With the exact recovery from Pauli noise. Conclusion for encodings, encodings with Pauli noise before storage, and preparations with outputs in ran P_(lambda/2)."
+    lean: PassiveMemory.main_1_4
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.4: unitary storage. Every Pauli stabilizer code with qubit incidence at most Delta and Pauli energy barrier at least b n, reachability decoder at the level floor(3bn/4) with any reference density operator on the code space, V as in Theorem 1.1 with lambda = b/32. For every n >= n_loc^bar (with r in place of r_*), with the conclusion, the error and the times of Theorem 1.2(c). Exact recovery from Pauli noise is not part of this statement. It stands in main_1_4, for all large n."
+    lean: PassiveMemory.main_1_4_unitary
+    module: PassiveMemoryChallenge
+    status: proved
+  - source: "Theorem 1.4: the Gibbs samplers, and the last sentence (mixing times and gap). Every Pauli stabilizer code with qubit incidence at most Delta and Pauli energy barrier at least b n, reachability decoder at the level floor(3bn/4) with any reference density operator on the code space, V as in Theorem 1.1 with lambda = b/32. Checks not equal to +-1 and a code space of dimension at least two. beta >= beta_0, the accuracy in (0, 1/2) and c'' < c are fixed, and one n_0 serves all clauses. Jumps and kappa as in Theorem 1.2(b). Storage for the samplers, mixing and gap for all three classes."
+    lean: PassiveMemory.main_1_4_fixed_temperature
+    module: PassiveMemoryChallenge
+    status: proved

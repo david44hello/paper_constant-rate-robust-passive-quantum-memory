@@ -3,7 +3,8 @@ module
 
 public import PassiveMemory.Proofs.CkgApi
 public import PassiveMemory.Proofs.GaussFilter
-public import PassiveMemory.Defs.Operators
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.Analysis.InnerProductSpace.Adjoint

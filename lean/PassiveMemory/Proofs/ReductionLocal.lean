@@ -4,7 +4,8 @@ module
 public import PassiveMemory.Proofs.TransferDiamond
 public import PassiveMemory.Proofs.GibbsInvariance
 public import PassiveMemory.Proofs.Storage
-public import PassiveMemory.Defs.Lindblad
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 
 /-!
 # Diamond-norm storage under local Markovian dynamics

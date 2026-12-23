@@ -2,7 +2,8 @@
 module
 
 public import PassiveMemory.Proofs.CkgApi
-public import PassiveMemory.Defs.Operators
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.GaussFilter
 public import PassiveMemory.Proofs.Evolved
 public import PassiveMemory.Proofs.Spectral

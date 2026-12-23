@@ -6,7 +6,8 @@ public import PassiveMemory.Proofs.AmpliationMaps
 public import PassiveMemory.Proofs.AmpliationChannels
 public import PassiveMemory.Proofs.Unitary
 public import PassiveMemory.Proofs.Reference
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 
 /-!
 # Diamond-norm storage under unitary evolution

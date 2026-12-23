@@ -1,9 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Channels
-public import PassiveMemory.Defs.Stabilizer
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.Reduction
 public import PassiveMemory.Proofs.ReachDecoder
 public import PassiveMemory.Proofs.BarrierStorage
@@ -105,14 +104,14 @@ Theorem 1.2(b)), given the bounds of Propositions 5.5 and 5.6 and Gibbs stationa
 `Δ, r, r_A, b`, a fixed `β ≥ 2 log 2 / λ` (`λ = b/32`), `c₀` and the constants `C_b`, `C₁`, `C_β` of
 Propositions 5.5 and 5.6, there is a size `n₂` such that for every `n ≥ n₂`: for every Pauli
 stabilizer code with qubit incidence at most `Δ` and `E_bar ≥ b n`, with reachability decoder at the
-level `E_* = ⌊3 b n / 4⌋` and a reference logical state `τ₀`, a perturbation `V` as in `thm_1_4`
+level `E_* = ⌊3 b n / 4⌋` and a reference logical state `τ₀`, a perturbation `V` as in Theorem 1.4
 (`‖V‖ ≤ ε n`, `ε ≤ ε₀ = λ/4`), and every evolution by channels `Φ_t` solving the master equation of
 a time-independent generator `L = κ ℒ` (`0 < κ ≤ n^{c₀}`) that satisfies `L(σ_β) = 0` and whose
 adjoint is `κ (i [B_γ, X] + Φ_γ†(X))` with, for every decoded observable
 `D = (𝒟_reach† ⊗ id_R)(A)`, the bounds `‖B_γ‖ ≤ C_b log(2 + β (Δ + ε₀) n)`, `‖Φ_γ†(D)‖ ≤ 2`,
 `‖Φ_γ†(D) Q‖ ≤ C₁ (1 + ε₀)² (1 + β)² n² e^{-η n / 2}` and `‖[D, B_γ] Q‖ ≤ C_β n³ e^{-η n}`
 (Propositions 5.5 and 5.6, `Q = Q_{5λ/2}`, `B = max(1, max(r, r_A) Δ)`): for all `0 ≤ t ≤ e^{c n}`,
-the two diamond-norm bounds of `thm_1_4` hold. -/
+the two diamond-norm bounds of Theorem 1.4 hold. -/
 theorem thm_1_4_b_proof (Δ r rA : ℕ) (b β c₀ Cb C₁ Cβ : ℝ) (hb : 0 < b)
     (hβ : 2 * Real.log 2 / (b / 32) ≤ β) (hCb : 0 ≤ Cb) (hC₁ : 0 ≤ C₁) (hCβ : 0 ≤ Cβ) :
     ∃ n₂ : ℕ, ∀ n : ℕ, n₂ ≤ n → ∀ (m : ℕ) (S : StabCode n m),

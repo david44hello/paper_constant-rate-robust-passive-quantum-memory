@@ -2,8 +2,8 @@
 module
 
 public import PassiveMemory.Proofs.Evolved
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct

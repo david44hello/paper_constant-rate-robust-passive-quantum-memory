@@ -4,8 +4,8 @@ module
 public import PassiveMemory.Proofs.CkgApi
 public import PassiveMemory.Proofs.GaussFilter
 public import PassiveMemory.Proofs.Evolved
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order

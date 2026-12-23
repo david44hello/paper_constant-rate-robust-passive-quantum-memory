@@ -15,8 +15,8 @@ public import PassiveMemory.Proofs.CkgCoh_cut_bound
 public import PassiveMemory.Proofs.CkgAlt_window_comm
 public import PassiveMemory.Proofs.CkgAlt_cutoff
 public import PassiveMemory.Proofs.CkgAlt_filt_pair
-public import PassiveMemory.Defs.Operators
-public import PassiveMemory.Defs.Evolution
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct

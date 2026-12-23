@@ -1,9 +1,8 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PassiveMemory.Defs.DecoderChannel
-public import PassiveMemory.Defs.Stabilizer
-public import PassiveMemory.Defs.Filtered
+public import PassiveMemory.Defs
+public import PassiveMemory.DefsLibrary
 public import PassiveMemory.Proofs.Reduction
 public import PassiveMemory.Proofs.ReachDecoder
 public import PassiveMemory.Proofs.BarrierCommutator
