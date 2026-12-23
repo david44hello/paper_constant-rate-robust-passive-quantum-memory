@@ -1,0 +1,25 @@
+{
+  "challenge_module": "PassiveMemoryChallenge",
+  "solution_module": "PassiveMemorySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PassiveMemory.main_1_1",
+    "PassiveMemory.main_1_1_locally_testable",
+    "PassiveMemory.main_1_2_a",
+    "PassiveMemory.main_1_2_b",
+    "PassiveMemory.main_1_2_c",
+    "PassiveMemory.main_1_3_i",
+    "PassiveMemory.main_1_3_ii",
+    "PassiveMemory.main_1_3_iii",
+    "PassiveMemory.main_1_3",
+    "PassiveMemory.main_1_4",
+    "PassiveMemory.main_1_4_unitary",
+    "PassiveMemory.main_1_4_fixed_temperature"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
